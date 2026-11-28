@@ -225,15 +225,23 @@ $('#tf').onsubmit=async e=>{
   const L=await liveStatus(no),f=lookup(no,d);
   if(!L&&!f){out.innerHTML='<p class="note">No live or sample data for “'+esc(no)+'”. The flight may not be operating today, or the code may be wrong. Use the 2-letter airline code plus digits, like 5J655.</p>';return}
   if(L){
-    const dp=L.departure||{},ar=L.arrival||{},delay=dp.delay||0,st=L.flight_status||'unknown';
+    const dp=L.departure||{},ar=L.arrival||{},lv2=L.live||{},delay=dp.delay||0,st=L.flight_status||'unknown';
+    const addMin=(t,m)=>t?new Date(new Date(String(t).slice(0,16)+':00Z').getTime()+m*6e4).toISOString().slice(11,16):null;
+    const nowM=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'}).replace(' ','T').slice(0,16);
+    const depT=addMin(dp.scheduled,delay),arrT=addMin(ar.scheduled,delay);
+    const departed=dp.scheduled&&(String(dp.scheduled).slice(0,10)+'T'+depT)<=nowM;
+    const stateTxt=st=='cancelled'?'Cancelled':lv2.is_ground===false?'In the air':(st=='scheduled'&&departed)?'Probably departed (provider has not updated yet)':st;
+    const depExp=delay>0&&depT?depT+' (scheduled plus delay)':lt(dp.estimated||dp.scheduled);
+    const arrExp=ar.estimated?lt(ar.estimated):(arrT?arrT+' (estimated from the departure delay)':'not available');
+    const gt=g=>g?esc(g):'not announced yet';
     const cls=st=='cancelled'||delay>=45?'high':delay>=15?'mid':'low';
     const label=st=='cancelled'?'Cancelled':delay>=15?'Delayed '+delay+' min':'On time';
     const alt=f&&delay>=15?backups(f):[];
     out.innerHTML=`<h2>Flight ${esc(no)}</h2><div class="status"><span class="pill ${cls}">${label}</span>
-    <span>${esc((L.airline&&L.airline.name)||'')}</span><span>Status: ${esc(st)}</span><span class="note">Live data</span></div>
+    <span>${esc((L.airline&&L.airline.name)||'')}</span><span>Status: ${esc(stateTxt)}</span><span class="note">Live data</span></div>
     <div class="panel" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div><b>Departure</b><br>${esc(dp.airport||'')} (${esc(dp.iata||'')})<br>Scheduled ${lt(dp.scheduled)}<br>Expected ${lt(dp.estimated)}<br>Terminal ${esc(dp.terminal||'n/a')}, gate ${esc(dp.gate||'n/a')}</div>
-    <div><b>Arrival</b><br>${esc(ar.airport||'')} (${esc(ar.iata||'')})<br>Scheduled ${lt(ar.scheduled)}<br>Expected ${lt(ar.estimated)}<br>Terminal ${esc(ar.terminal||'n/a')}, gate ${esc(ar.gate||'n/a')}</div></div>
+    <div><b>Departure</b><br>${esc(dp.airport||'')} (${esc(dp.iata||'')})<br>Scheduled ${lt(dp.scheduled)}<br>Expected ${depExp}<br>Terminal ${gt(dp.terminal)}, gate ${gt(dp.gate)}</div>
+    <div><b>Arrival</b><br>${esc(ar.airport||'')} (${esc(ar.iata||'')})<br>Scheduled ${lt(ar.scheduled)}<br>Expected ${arrExp}<br>Terminal ${gt(ar.terminal)}, gate ${gt(ar.gate)}</div></div>
     ${alt.length?`<p class="note">This flight is running late. Lower-risk options today:</p>`+alt.map(x=>card(x,'book')).join(''):''}`;
     return;
   }
