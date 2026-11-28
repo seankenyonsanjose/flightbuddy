@@ -215,7 +215,7 @@ async function liveStatus(no){
   if(!LIVE)return null;
   try{const j=await(await fetch(LIVE+encodeURIComponent(no))).json();return j.data&&j.data[0]?j.data[0]:null}catch(e){return null}
 }
-const lt=t=>t?new Date(t).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Manila'}):'not available';
+const lt=t=>t?String(t).slice(11,16):'not available'; // Aviationstack sends local airport time, so show it as-is
 function lookup(no,d){for(const r of R)for(const [a,b] of [[r[0],r[1]],[r[1],r[0]]]){const f=find(a,b,d,no);if(f)return f}return null}
 $('#tf').onsubmit=async e=>{
   e.preventDefault();
@@ -223,7 +223,7 @@ $('#tf').onsubmit=async e=>{
   if(!no)return;
   out.innerHTML='<p class="note">Checking flight '+esc(no)+'…</p>';
   const L=await liveStatus(no),f=lookup(no,d);
-  if(!L&&!f){out.innerHTML='<p class="note">Could not find flight “'+esc(no)+'”. Check the number (airline code plus digits, like PR123) and try again.</p>';return}
+  if(!L&&!f){out.innerHTML='<p class="note">No live or sample data for “'+esc(no)+'”. The flight may not be operating today, or the code may be wrong. Use the 2-letter airline code plus digits, like 5J655.</p>';return}
   if(L){
     const dp=L.departure||{},ar=L.arrival||{},delay=dp.delay||0,st=L.flight_status||'unknown';
     const cls=st=='cancelled'||delay>=45?'high':delay>=15?'mid':'low';
