@@ -215,7 +215,7 @@ $('#sf').onsubmit=async e=>{
   const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),m=[...(open.length?open:list)].sort((x,y)=>x.risk-y.risk)[0];
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
   <p class="note">Weather: ${a} ${w1[3]||w1[0].toLowerCase()} (${w1[2]||'sample'}), ${b} ${w2[3]||w2[0].toLowerCase()} (${w2[2]||'sample'}).</p>
-  <p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay risk${open.length?' among flights that have not left':''} (${m.risk}%).</p>`+(open.length?open.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
+  ${open.length?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay risk${list.length>open.length?' among flights that have not left':''} (${m.risk}%).</p>`:''}`+(open.length?open.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
 };
 
 // booking and rebooking
@@ -336,8 +336,7 @@ $('#tf').onsubmit=async e=>{
   if(f){setTrack(fromSample(f,rn(no+d)*100<f.risk?10+Math.floor(rn(no+d+'m')*80):0,'Sample data (live data not available for this flight)'));return}
   out.innerHTML='<p class="note">No live or sample data for “'+esc(no)+'”. The flight may not be operating today, or the code may be wrong. Use the 2-letter airline code plus digits, like 5J655.</p>';
 };
-$('#chips').innerHTML='<span class="note">Sample flights (or type any real flight number):</span>'+flights('MNL','CEB',today()).slice(0,4).map(f=>`<button type="button">${f.no}</button>`).join('');
-$('#chips').onclick=e=>{if(e.target.tagName=='BUTTON'){$('#fno').value=e.target.textContent;$('#tf').requestSubmit()}};
+$('#chips').innerHTML='<span class="note">Tip: click “Track this flight” on a Find flights result, or type a real flight number (2-letter airline code plus digits, like 5J655).</span>';
 </script>
 </body>
 </html>
