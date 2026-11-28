@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlightBuddy: delay prediction and rebooking</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F1F6FB;--card:#fff;--ink:#0F2A4A;--muted:#52667C;--line:#D2DDE9;--brand:#1457B8;--on:#fff;--low:#16794D;--mid:#8F5A00;--high:#B3261E;--lowbg:#E2F4EA;--midbg:#FFF0D2;--highbg:#FBE3E0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0A1522;--card:#12223A;--ink:#E6EEF8;--muted:#9DB1C7;--line:#27415E;--brand:#6AAAF7;--on:#08111D;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0A1522;--card:#12223A;--ink:#E6EEF8;--muted:#9DB1C7;--line:#27415E;--brand:#6AAAF7;--on:#08111D;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+h1,h2,.brand,.times b,.price{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+header{padding:24px 0 8px}
+.brand{font-size:2.4rem;font-weight:700;color:var(--brand);line-height:1}
+header p{margin:4px 0 0;color:var(--muted)}
+nav{display:flex;gap:4px;margin:16px 0;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;padding:10px 16px;font:600 1rem "Public Sans",sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+form.search{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+form.search .row2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--muted);font-weight:500}
+select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+.btn{background:var(--brand);color:var(--on);border:0;border-radius:6px;padding:10px 18px;font:600 1rem "Public Sans",sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--brand);border:1px solid var(--brand)}
+.swap{padding:10px 12px}
+h2{font-size:1.6rem;margin:24px 0 8px}
+.note{color:var(--muted);font-size:.9rem;margin:8px 0}
+.pass{display:grid;grid-template-columns:1fr 210px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;position:relative}
+.pass .main{padding:16px 20px}
+.pass .stub{padding:16px 20px;border-left:2px dashed var(--line);display:grid;gap:8px;align-content:start;position:relative}
+.pass .stub::before,.pass .stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.pass .stub::before{top:-11px;clip-path:inset(50% 0 0 0)}.pass .stub::after{bottom:-11px;clip-path:inset(0 0 50% 0)}
+.al{font-weight:600}.al small{color:var(--muted);font-weight:400;margin-left:8px}
+.times{display:flex;align-items:center;gap:12px;margin-top:8px}.times b{font-size:2.2rem;line-height:1}
+.line{flex:1;height:2px;background:linear-gradient(90deg,var(--line),var(--brand),var(--line))}
+.codes{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+details{margin-top:10px;font-size:.9rem}summary{cursor:pointer;color:var(--brand);font-weight:500}
+details li{margin:4px 0;color:var(--muted)}details li b{color:var(--ink)}
+.risk{border-radius:8px;padding:8px 10px;font-weight:600}.risk small{display:block;font-weight:400}
+.risk.low{background:var(--lowbg);color:var(--low)}.risk.mid{background:var(--midbg);color:var(--mid)}.risk.high{background:var(--highbg);color:var(--high)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.price{font-size:2rem;font-weight:700}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.pill{border-radius:99px;padding:2px 10px;font-weight:600;font-size:.9rem}
+.pill.low{background:var(--lowbg);color:var(--low)}.pill.high{background:var(--highbg);color:var(--high)}.pill.mid{background:var(--midbg);color:var(--mid)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(5,12,22,.6)}
+dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (max-width:640px){form.search{grid-template-columns:1fr}form.search .row2{grid-template-columns:1fr}.swap{justify-self:start}
+.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line)}
+.pass .stub::before,.pass .stub::after{top:-11px;bottom:auto;clip-path:none;width:20px}.pass .stub::before{left:-11px}.pass .stub::after{left:auto;right:-11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">FlightBuddy</div><p>Check delay risk before you book, and get backup flights if your plans change.</p></header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-tab="find">Find flights</button>
+<button role="tab" aria-selected="false" data-tab="track">Track a flight</button>
+<button role="tab" aria-selected="false" data-tab="trips">My trips</button>
+</nav>
+
+<section id="find">
+<form class="panel search" id="sf">
+<label>From<select id="from"></select></label>
+<button type="button" class="btn ghost swap" id="swap" aria-label="Swap airports">⇄</button>
+<label>To<select id="to"></select></label>
+<div class="row2"><label>Date<input type="date" id="date" required></label><label>Passengers<select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="btn" type="submit">Search flights</button></div>
+</form>
+<p class="note">Sample schedule with sample prices. These are not real flights.</p>
+<div id="results"></div>
+</section>
+
+<section id="track" hidden>
+<form class="panel" id="tf" style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+<label>Flight number<input id="fno" placeholder="Example: PR123" autocomplete="off"></label>
+<button class="btn" type="submit">Check status</button>
+</form>
+<div class="chips" id="chips"></div>
+<div id="tresult"></div>
+</section>
+
+<section id="trips" hidden><div id="tlist"></div></section>
+</div>
+
+<dialog id="dlg"><div id="dbody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const AP={MNL:'Manila',CEB:'Cebu',DVO:'Davao',ILO:'Iloilo',PPS:'Puerto Princesa',SIN:'Singapore',HKG:'Hong Kong',NRT:'Tokyo Narita',ICN:'Seoul Incheon'};
+// from, to, minutes, base price (PHP), historical share of late flights
+const R=[['MNL','CEB',85,2800,.30],['MNL','DVO',120,3600,.26],['MNL','ILO',75,2600,.22],['MNL','PPS',80,3200,.34],['CEB','DVO',80,2400,.18],['MNL','SIN',215,8200,.20],['CEB','SIN',230,7800,.16],['MNL','HKG',130,6900,.24],['MNL','NRT',245,14500,.18],['MNL','ICN',215,13200,.17]];
+const AL=[['Philippine Airlines','PR',1.15],['Cebu Pacific','5J',.92],['AirAsia Philippines','Z2',.85]];
+const WX=[['Clear',0],['Cloudy',3],['Rain',12],['Thunderstorms',26]];
+const LIVE='/api/status?flight='; // served by api/status.js; falls back to sample data if it fails
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hs=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+const rn=s=>(hs(s)%1000)/1000;
+const peso=n=>'₱'+n.toLocaleString('en-PH');
+const hm=m=>{m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const today=()=>new Date().toLocaleDateString('en-CA');
+const route=(a,b)=>R.find(r=>(r[0]==a&&r[1]==b)||(r[0]==b&&r[1]==a));
+const wx=(ap,d)=>{const r=rn(ap+d);return WX[r<.4?0:r<.7?1:r<.9?2:3]};
+const lv=s=>s<30?['Low','low']:s<50?['Medium','mid']:['High','high'];
+
+function flights(a,b,d){
+  const r=route(a,b);if(!r)return[];
+  return [5,8,11,14,17,20].map((H,i)=>{
+    const al=AL[(hs(a+b)+i)%3],k=a+b+i,dep=H*60+(hs(k)%4)*10;
+    const f={no:al[1]+(100+hs(a+b+al[1]+i)%800),al:al[0],from:a,to:b,date:d,dep,arr:dep+r[2],dur:r[2],
+      price:Math.round(r[3]*al[2]*(H>=17||H<7?1.08:1)*(1+rn(k+d)*.25)/10)*10};
+    const w1=wx(a,d),w2=wx(b,d),w=Math.max(w1[1],w2[1]),m=+d.slice(5,7),h=dep/60;
+    const hist=Math.round(r[4]*80),tm=h>=17?10:h<9?-4:3,se=m>=6&&m<=11?6:0;
+    f.risk=Math.max(5,Math.min(95,hist+tm+w+se));
+    f.fx=[['Route history',Math.round(r[4]*100)+'% of flights on this route run late',hist],
+      ['Time of day',h>=17?'Evening flights collect earlier delays':h<9?'Early flights are usually on time':'Midday flights are average',tm],
+      ['Weather',a+': '+w1[0]+', '+b+': '+w2[0],w],['Season',se?'Typhoon season (June to November)':'Outside typhoon season',se]];
+    return f});
+}
+const find=(a,b,d,no)=>flights(a,b,d).find(f=>f.no==no);
+const key=f=>encodeURIComponent(JSON.stringify([f.from,f.to,f.date,f.no]));
+const unkey=s=>{const [a,b,d,n]=JSON.parse(decodeURIComponent(s));return find(a,b,d,n)};
+
+function card(f,act){
+  const [t,c]=lv(f.risk);
+  return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small></div>
+  <div class="times"><b>${hm(f.dep)}</b><span class="line"></span><b>${hm(f.arr)}</b></div>
+  <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
+  <details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details></div>
+  <div class="stub"><div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>${f.risk}% chance of delay</small></div>
+  <div class="price">${peso(f.price)}</div>${act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button>`:''}</div></article>`;
+}
+
+// state
+let trips=[];
+try{trips=JSON.parse(localStorage.getItem('fb_trips')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('fb_trips',JSON.stringify(trips))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
+
+// tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x==b));
+  ['find','track','trips'].forEach(id=>$('#'+id).hidden=id!=b.dataset.tab);
+  if(b.dataset.tab=='trips')renderTrips();
+});
+
+// search
+const opts=Object.entries(AP).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
+$('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='MNL';$('#to').value='CEB';
+$('#date').min=today();$('#date').value=new Date(Date.now()+864e5).toLocaleDateString('en-CA');
+$('#swap').onclick=()=>{const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a};
+$('#sf').onsubmit=e=>{
+  e.preventDefault();
+  const a=$('#from').value,b=$('#to').value,d=$('#date').value,out=$('#results');
+  if(a==b){out.innerHTML='<p class="note">Pick two different airports.</p>';return}
+  const list=flights(a,b,d);
+  if(!list.length){out.innerHTML='<p class="note">No direct flights for this route in the sample data. Try Manila to Cebu, Davao, Iloilo, Puerto Princesa, Singapore, Hong Kong, Tokyo or Seoul.</p>';return}
+  const w1=wx(a,d),w2=wx(b,d);
+  out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
+  <p class="note">Weather outlook: ${a} ${w1[0].toLowerCase()}, ${b} ${w2[0].toLowerCase()}. Lowest-risk flight is shown first in the tip below.</p>
+  <p class="note"><b>Tip:</b> ${(()=>{const m=[...list].sort((x,y)=>x.risk-y.risk)[0];return `${m.no} at ${hm(m.dep)} has the lowest delay risk (${m.risk}%).`})()}</p>`+list.map(f=>card(f,'book')).join('');
+};
+
+// booking and rebooking
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const f=unkey(b.dataset.k);
+  if(b.dataset.act=='book')openBook(f);
+  if(b.dataset.act=='rebook'){
+    const t=trips.find(x=>x.ref==b.dataset.ref);t.f=f;save();renderTrips();toast('Rebooked to '+f.no+' at '+hm(f.dep));
+  }
+});
+function openBook(f){
+  $('#dbody').innerHTML=`<form method="dialog" id="bf"><h2 style="margin:0">Book flight ${f.no}</h2>
+  <p class="note" style="margin:0">${f.from} to ${f.to}, ${hm(f.dep)}, ${peso(f.price*$('#pax').value)} for ${$('#pax').value} passenger(s)</p>
+  <label>Full name<input id="pn" required autocomplete="name"></label>
+  <label>Email<input id="pe" type="email" required autocomplete="email"></label>
+  <p class="note" style="margin:0">This is a demo. No payment is taken and no ticket is issued.</p>
+  <div class="acts"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn" type="submit">Confirm booking</button></div></form>`;
+  $('#dlg').showModal();
+  $('#cx').onclick=()=>$('#dlg').close();
+  $('#bf').onsubmit=e=>{
+    e.preventDefault();
+    const t={ref:'FB'+(100000+hs($('#pn').value+Date.now())%900000),name:$('#pn').value,f};
+    trips.push(t);save();$('#dlg').close();toast('Booked. Reference '+t.ref);
+    document.querySelector('[data-tab=trips]').click();
+  };
+}
+
+// trips and rebooking help
+function backups(f){return flights(f.from,f.to,f.date).filter(x=>x.no!=f.no&&x.risk<f.risk).sort((a,b)=>a.risk-b.risk).slice(0,3)}
+function renderTrips(){
+  const el=$('#tlist');
+  if(!trips.length){el.innerHTML='<h2>My trips</h2><p class="note">No trips yet. Book a flight from Find flights and it will show up here with backup options.</p>';return}
+  el.innerHTML='<h2>My trips</h2>'+trips.map(t=>{
+    const [lbl,c]=lv(t.f.risk),alt=backups(t.f);
+    return `<div style="margin-bottom:28px"><p style="margin:0"><b>${esc(t.name)}</b>, reference ${t.ref}</p>${card(t.f,'')}
+    ${t.f.risk>=30?`<p class="note"><span class="pill ${c}">${lbl} risk</span> Lower-risk flights on the same day:</p>${alt.length?alt.map(f=>card(f,'rebook').replace('data-act="rebook"',`data-act="rebook" data-ref="${t.ref}"`)).join(''):'<p class="note">This is already the lowest-risk flight on this route today.</p>'}`:'<p class="note"><span class="pill low">Low risk</span> No action needed. We will suggest backups if the risk goes up.</p>'}</div>`}).join('');
+}
+
+// tracker
+async function liveStatus(no){
+  if(!LIVE)return null;
+  try{const j=await(await fetch(LIVE+encodeURIComponent(no))).json();return j.data&&j.data[0]?j.data[0]:null}catch(e){return null}
+}
+const lt=t=>t?new Date(t).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Manila'}):'not available';
+function lookup(no,d){for(const r of R)for(const [a,b] of [[r[0],r[1]],[r[1],r[0]]]){const f=find(a,b,d,no);if(f)return f}return null}
+$('#tf').onsubmit=async e=>{
+  e.preventDefault();
+  const no=$('#fno').value.trim().toUpperCase().replace(/\s/g,''),d=today(),out=$('#tresult');
+  if(!no)return;
+  out.innerHTML='<p class="note">Checking flight '+esc(no)+'…</p>';
+  const L=await liveStatus(no),f=lookup(no,d);
+  if(!L&&!f){out.innerHTML='<p class="note">Could not find flight “'+esc(no)+'”. Check the number (airline code plus digits, like PR123) and try again.</p>';return}
+  if(L){
+    const dp=L.departure||{},ar=L.arrival||{},delay=dp.delay||0,st=L.flight_status||'unknown';
+    const cls=st=='cancelled'||delay>=45?'high':delay>=15?'mid':'low';
+    const label=st=='cancelled'?'Cancelled':delay>=15?'Delayed '+delay+' min':'On time';
+    const alt=f&&delay>=15?backups(f):[];
+    out.innerHTML=`<h2>Flight ${esc(no)}</h2><div class="status"><span class="pill ${cls}">${label}</span>
+    <span>${esc((L.airline&&L.airline.name)||'')}</span><span>Status: ${esc(st)}</span><span class="note">Live data</span></div>
+    <div class="panel" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div><b>Departure</b><br>${esc(dp.airport||'')} (${esc(dp.iata||'')})<br>Scheduled ${lt(dp.scheduled)}<br>Expected ${lt(dp.estimated)}<br>Terminal ${esc(dp.terminal||'n/a')}, gate ${esc(dp.gate||'n/a')}</div>
+    <div><b>Arrival</b><br>${esc(ar.airport||'')} (${esc(ar.iata||'')})<br>Scheduled ${lt(ar.scheduled)}<br>Expected ${lt(ar.estimated)}<br>Terminal ${esc(ar.terminal||'n/a')}, gate ${esc(ar.gate||'n/a')}</div></div>
+    ${alt.length?`<p class="note">This flight is running late. Lower-risk options today:</p>`+alt.map(x=>card(x,'book')).join(''):''}`;
+    return;
+  }
+  const delay=rn(no+d)*100<f.risk?10+Math.floor(rn(no+d+'m')*80):0;
+  const alt=delay?backups(f):[];
+  out.innerHTML=`<h2>Flight ${f.no}</h2><p class="note">Live data was not available for this flight, so this is sample data.</p>
+  <div class="status"><span class="pill ${delay?(delay>45?'high':'mid'):'low'}">${delay?'Delayed '+delay+' min':'On time'}</span>
+  <span>Scheduled ${hm(f.dep)}${delay?', now expected '+hm(f.dep+delay):''}</span><span class="note">Sample data</span></div>${card(f,'')}
+  ${delay?`<p class="note">This flight is running late. Lower-risk options today:</p>${alt.map(x=>card(x,'book')).join('')||'<p class="note">No better flights left on this route today.</p>'}`:''}`;
+};
+$('#chips').innerHTML='<span class="note">Sample flights (or type any real flight number):</span>'+flights('MNL','CEB',today()).slice(0,4).map(f=>`<button type="button">${f.no}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.tagName=='BUTTON'){$('#fno').value=e.target.textContent;$('#tf').requestSubmit()}};
+</script>
+</body>
+</html>
