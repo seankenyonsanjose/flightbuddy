@@ -200,7 +200,7 @@ $('#sf').onsubmit=async e=>{
   const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),m=[...(open.length?open:list)].sort((x,y)=>x.risk-y.risk)[0];
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
   <p class="note">Weather: ${a} ${w1[3]||w1[0].toLowerCase()} (${w1[2]||'sample'}), ${b} ${w2[3]||w2[0].toLowerCase()} (${w2[2]||'sample'}).</p>
-  <p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay risk${open.length?' among flights that have not left':''} (${m.risk}%).</p>`+list.map(f=>card(f,'book')).join('');
+  <p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay risk${open.length?' among flights that have not left':''} (${m.risk}%).</p>`+(open.length?open.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
 };
 
 // booking and rebooking

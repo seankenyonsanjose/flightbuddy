@@ -9,9 +9,11 @@ module.exports = async (req, res) => {
     const j = await r.json();
     if (j.error) return res.status(502).json({ error: j.error.message || 'Upstream error' });
     const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); // Manila date
-    const seen = new Set();
+    const seen = new Set(), seenTime = new Set();
+    const cargo = /dhl|fedex|ups|cargo|freight/i;
     const data = (j.data || []).filter(d => d.flight && d.flight.iata && !d.flight.codeshared && d.flight_date === today &&
-      d.departure && d.departure.scheduled && d.arrival && d.arrival.scheduled && !seen.has(d.flight.iata) && seen.add(d.flight.iata))
+      d.departure && d.departure.scheduled && d.arrival && d.arrival.scheduled && !cargo.test((d.airline && d.airline.name) || '') && !seen.has(d.flight.iata) && seen.add(d.flight.iata) &&
+      !seenTime.has(((d.airline && d.airline.name) || '') + d.departure.scheduled + d.arrival.scheduled) && seenTime.add(((d.airline && d.airline.name) || '') + d.departure.scheduled + d.arrival.scheduled))
       .map(d => ({ no: d.flight.iata, airline: d.airline && d.airline.name, status: d.flight_status,
         dep: { scheduled: d.departure.scheduled, delay: d.departure.delay }, arr: { scheduled: d.arrival.scheduled },
         live: d.live ? { is_ground: d.live.is_ground } : null }));
