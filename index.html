@@ -78,7 +78,7 @@ dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:fle
 <label>To<select id="to"></select></label>
 <div class="row2"><label>Date<input type="date" id="date" required></label><label>Passengers<select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="btn" type="submit">Search flights</button></div>
 </form>
-<p class="note">Sample schedule with sample prices. These are not real flights.</p>
+<p class="note" id="src">Searches for today use real flights when available. Other dates use sample flights and prices.</p>
 <div id="results"></div>
 </section>
 
@@ -129,18 +129,41 @@ function flights(a,b,d){
       ['Weather',a+': '+w1[0]+', '+b+': '+w2[0],w],['Season',se?'Typhoon season (June to November)':'Outside typhoon season',se]];
     return f});
 }
+const RC={};
+const hmin=t=>+t.slice(11,13)*60+ +t.slice(14,16);
+const nowMin=()=>{const n=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'});return +n.slice(11,13)*60+ +n.slice(14,16)};
+function score(f,r){
+  const d=f.date,w1=wx(f.from,d),w2=wx(f.to,d),w=Math.max(w1[1],w2[1]),m=+d.slice(5,7),h=f.dep/60;
+  const hist=Math.round(r[4]*80),tm=h>=17?10:h<9?-4:3,se=m>=6&&m<=11?6:0;
+  f.risk=Math.max(5,Math.min(95,hist+tm+w+se));
+  f.fx=[['Route history',Math.round(r[4]*100)+'% of flights on this route run late',hist],['Time of day',h>=17?'Evening flights collect earlier delays':h<9?'Early flights are usually on time':'Midday flights are average',tm],['Weather',f.from+': '+w1[0]+', '+f.to+': '+w2[0],w],['Season',se?'Typhoon season (June to November)':'Outside typhoon season',se]];
+}
+async function realFlights(a,b,d){
+  try{
+    const j=await(await fetch('/api/flights?from='+a+'&to='+b)).json();
+    if(!j.data||!j.data.length)return null;
+    const r=route(a,b)||[a,b,60,3000,.22],nm=nowMin();
+    return j.data.map(x=>{
+      const dep=hmin(x.dep.scheduled),arr=hmin(x.arr.scheduled),delay=x.dep.delay||0;
+      const f={no:x.no,al:x.airline||'Airline',from:a,to:b,date:d,dep,arr,dur:(arr-dep+1440)%1440,price:Math.round(r[3]*(1+rn(x.no+d)*.25)/10)*10,real:1,delay,status:x.status||''};
+      score(f,r);
+      f.cancelled=f.status=='cancelled';
+      f.departed=f.cancelled||f.status=='active'||f.status=='landed'||(x.live&&x.live.is_ground===false)||dep+delay<=nm;
+      RC[x.no+d]=f;return f}).sort((p,q)=>p.dep-q.dep);
+  }catch(e){return null}
+}
 const find=(a,b,d,no)=>flights(a,b,d).find(f=>f.no==no);
 const key=f=>encodeURIComponent(JSON.stringify([f.from,f.to,f.date,f.no]));
-const unkey=s=>{const [a,b,d,n]=JSON.parse(decodeURIComponent(s));return find(a,b,d,n)};
+const unkey=s=>{const [a,b,d,n]=JSON.parse(decodeURIComponent(s));return RC[n+d]||find(a,b,d,n)};
 
 function card(f,act){
   const [t,c]=lv(f.risk);
   return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small></div>
   <div class="times"><b>${hm(f.dep)}</b><span class="line"></span><b>${hm(f.arr)}</b></div>
   <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
-  <details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details></div>
+  ${f.real?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}<details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details></div>
   <div class="stub"><div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>${f.risk}% chance of delay</small></div>
-  <div class="price">${peso(f.price)}</div>${act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button>`:''}</div></article>`;
+  <div class="price">${peso(f.price)}${f.real?'<small class="note" style="display:block;font-family:Public Sans,sans-serif;font-size:.8rem;font-weight:400">estimated price</small>':''}</div>${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button>`:''}</div></article>`;
 }
 
 // state
@@ -161,16 +184,19 @@ const opts=Object.entries(AP).map(([k,v])=>`<option value="${k}">${v} (${k})</op
 $('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='MNL';$('#to').value='CEB';
 $('#date').min=today();$('#date').value=new Date(Date.now()+864e5).toLocaleDateString('en-CA');
 $('#swap').onclick=()=>{const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a};
-$('#sf').onsubmit=e=>{
+$('#sf').onsubmit=async e=>{
   e.preventDefault();
   const a=$('#from').value,b=$('#to').value,d=$('#date').value,out=$('#results');
   if(a==b){out.innerHTML='<p class="note">Pick two different airports.</p>';return}
-  const list=flights(a,b,d);
-  if(!list.length){out.innerHTML='<p class="note">No direct flights for this route in the sample data. Try Manila to Cebu, Davao, Iloilo, Puerto Princesa, Singapore, Hong Kong, Tokyo or Seoul.</p>';return}
-  const w1=wx(a,d),w2=wx(b,d);
+  let list=null,real=false;
+  if(d==today()&&LIVE){out.innerHTML='<p class="note">Looking up real flights…</p>';list=await realFlights(a,b,d);real=!!(list&&list.length)}
+  if(!real)list=flights(a,b,d);
+  $('#src').textContent=real?'Real flights for today from Aviationstack. Delay risk is our estimate, and prices are estimates.':(d==today()?'No real flights found for this route today, so these are sample flights and prices.':'Sample flights and prices. Real flights are only available for today.');
+  if(!list.length){out.innerHTML='<p class="note">No direct flights for this route. Try Manila to Cebu, Davao, Iloilo, Puerto Princesa, Singapore, Hong Kong, Tokyo or Seoul.</p>';return}
+  const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),m=[...(open.length?open:list)].sort((x,y)=>x.risk-y.risk)[0];
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
-  <p class="note">Weather outlook: ${a} ${w1[0].toLowerCase()}, ${b} ${w2[0].toLowerCase()}. Lowest-risk flight is shown first in the tip below.</p>
-  <p class="note"><b>Tip:</b> ${(()=>{const m=[...list].sort((x,y)=>x.risk-y.risk)[0];return `${m.no} at ${hm(m.dep)} has the lowest delay risk (${m.risk}%).`})()}</p>`+list.map(f=>card(f,'book')).join('');
+  <p class="note">Weather outlook (sample): ${a} ${w1[0].toLowerCase()}, ${b} ${w2[0].toLowerCase()}.</p>
+  <p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay risk${open.length?' among flights that have not left':''} (${m.risk}%).</p>`+list.map(f=>card(f,'book')).join('');
 };
 
 // booking and rebooking
