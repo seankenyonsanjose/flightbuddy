@@ -200,14 +200,16 @@ function openBook(f){
 }
 
 // trips and rebooking help
-function backups(f){return flights(f.from,f.to,f.date).filter(x=>x.no!=f.no&&x.risk<f.risk).sort((a,b)=>a.risk-b.risk).slice(0,3)}
+function backups(f){
+  const n=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'}),nd=n.slice(0,10),nm=+n.slice(11,13)*60+ +n.slice(14,16);
+  return flights(f.from,f.to,f.date).filter(x=>x.no!=f.no&&x.risk<f.risk&&(x.date>nd||x.dep>=nm)).sort((a,b)=>a.risk-b.risk).slice(0,3)}
 function renderTrips(){
   const el=$('#tlist');
   if(!trips.length){el.innerHTML='<h2>My trips</h2><p class="note">No trips yet. Book a flight from Find flights and it will show up here with backup options.</p>';return}
   el.innerHTML='<h2>My trips</h2>'+trips.map(t=>{
     const [lbl,c]=lv(t.f.risk),alt=backups(t.f);
     return `<div style="margin-bottom:28px"><p style="margin:0"><b>${esc(t.name)}</b>, reference ${t.ref}</p>${card(t.f,'')}
-    ${t.f.risk>=30?`<p class="note"><span class="pill ${c}">${lbl} risk</span> Lower-risk flights on the same day:</p>${alt.length?alt.map(f=>card(f,'rebook').replace('data-act="rebook"',`data-act="rebook" data-ref="${t.ref}"`)).join(''):'<p class="note">This is already the lowest-risk flight on this route today.</p>'}`:'<p class="note"><span class="pill low">Low risk</span> No action needed. We will suggest backups if the risk goes up.</p>'}</div>`}).join('');
+    ${t.f.risk>=30?(alt.length?`<p class="note"><span class="pill ${c}">${lbl} risk</span> Lower-risk flights you can switch to:</p>`+alt.map(f=>card(f,'rebook').replace('data-act="rebook"',`data-act="rebook" data-ref="${t.ref}"`)).join(''):`<p class="note"><span class="pill ${c}">${lbl} risk</span> No lower-risk flights are left on this route.</p>`):'<p class="note"><span class="pill low">Low risk</span> No action needed. We will suggest backups if the risk goes up.</p>'}</div>`}).join('');
 }
 
 // tracker
