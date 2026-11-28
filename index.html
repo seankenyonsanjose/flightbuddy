@@ -161,8 +161,8 @@ function card(f,act){
   return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small></div>
   <div class="times"><b>${hm(f.dep)}</b><span class="line"></span><b>${hm(f.arr)}</b></div>
   <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
-  ${f.real?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}<details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details></div>
-  <div class="stub"><div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>${f.risk}% chance of delay</small></div>
+  ${f.real?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.real&&f.departed?'':`<details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details>`}</div>
+  <div class="stub">${f.real&&f.departed?`<div class="risk ${f.cancelled?'high':f.delay>=15?'mid':'low'}">${f.cancelled?'Cancelled':f.delay>=15?'Left '+f.delay+' min late':'Left on time'}<small>Actual result</small></div>`:`<div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>${f.risk}% chance of delay</small></div>`}
   <div class="price">${peso(f.price)}${f.real?'<small class="note" style="display:block;font-family:Public Sans,sans-serif;font-size:.8rem;font-weight:400">estimated price</small>':''}</div>${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button>`:''}</div></article>`;
 }
 
