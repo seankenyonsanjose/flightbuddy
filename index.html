@@ -90,7 +90,37 @@ nav button{flex:1;flex-direction:column;gap:2px;padding:8px 4px;font-size:.75rem
 form.search{grid-template-columns:1fr}form.search .row2{grid-template-columns:1fr 1fr}form.search .row2 .btn{grid-column:1/-1}.swap{justify-self:center}
 .pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line);border-radius:0 0 18px 18px}
 .pass .stub::before,.pass .stub::after{top:-11px;bottom:auto;clip-path:none;width:20px}.pass .stub::before{left:-11px}.pass .stub::after{left:auto;right:-11px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* motion: short, subtle, CSS only */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes grow{from{width:0}}
+@keyframes drift{from{transform:translateX(-24px) rotate(90deg)}to{transform:translateX(24px) rotate(90deg)}}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:6%;top:18px;width:150px;height:150px;pointer-events:none;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(90deg);animation:drift 9s ease-in-out infinite alternate}
+.hero .brand{animation:rise .5s both}.hero p{animation:rise .5s .08s both}
+nav{animation:rise .5s .16s both}
+section:not([hidden]){animation:rise .35s ease-out backwards}
+#results .pass,#tlist .pass{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+#results .pass:nth-of-type(2),#tlist .pass:nth-of-type(2){animation-delay:.06s}
+#results .pass:nth-of-type(3),#tlist .pass:nth-of-type(3){animation-delay:.12s}
+#results .pass:nth-of-type(4),#tlist .pass:nth-of-type(4){animation-delay:.18s}
+#results .pass:nth-of-type(5),#tlist .pass:nth-of-type(5){animation-delay:.24s}
+#results .pass:nth-of-type(n+6),#tlist .pass:nth-of-type(n+6){animation-delay:.3s}
+#results .bar i,#tlist .bar i{animation:grow .8s .25s cubic-bezier(.2,.7,.2,1) both}
+#results h2,#results .note,#tlist h2{animation:fade .4s both}
+details[open] ul,details[open]>div{animation:fade .25s both}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.7,.2,1)}
+dialog[open]::backdrop{animation:fade .22s both}
+#toast{transform:translate(-50%,10px);transition:opacity .2s,transform .25s}
+#toast.on{transform:translate(-50%,0)}
+.btn:active{transform:scale(.97);filter:none}
+.swap{transition:transform .3s,filter .12s,border-color .12s}.swap:active{transform:rotate(180deg)}
+select,input{transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.pass{transition:transform .2s,box-shadow .2s}
+@media (hover:hover){.pass:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(11,27,51,.06),0 14px 32px rgba(11,27,51,.12)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
