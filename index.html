@@ -57,6 +57,7 @@ dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:fle
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 
+.fare{color:var(--brand);font-weight:600;font-size:.95rem}
 .count{font:700 2.4rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:14px 0 4px}
 .prog{display:flex;align-items:center;gap:12px;margin:18px 0 8px;font-weight:600}
 .track{position:relative;flex:1;height:6px;background:var(--line);border-radius:3px}
@@ -173,6 +174,7 @@ const find=(a,b,d,no)=>flights(a,b,d).find(f=>f.no==no);
 const key=f=>encodeURIComponent(JSON.stringify([f.from,f.to,f.date,f.no]));
 const unkey=s=>{const [a,b,d,n]=JSON.parse(decodeURIComponent(s));return RC[n+d]||find(a,b,d,n)};
 
+const fareUrl=f=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+f.from+' to '+f.to+' on '+f.date+' one way');
 const airlineUrl=f=>{const n=f.al||'';return /cebu/i.test(n)?'https://www.cebupacificair.com':/philippine airlines/i.test(n)?'https://www.philippineairlines.com':/airasia/i.test(n)?'https://www.airasia.com':'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+f.from+' to '+f.to)};
 function card(f,act){
   const [t,c]=lv(f.risk);
@@ -181,7 +183,7 @@ function card(f,act){
   <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
   ${f.typical?'<div class="note">Typical schedule, based on today’s flights. Confirm with the airline.</div>':''}${f.real?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.real&&f.departed?'':`<details><summary>Why ${f.risk}% delay risk?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul></details>`}</div>
   <div class="stub">${f.real&&f.departed?`<div class="risk ${f.cancelled?'high':f.delay>=15?'mid':'low'}">${f.cancelled?'Cancelled':f.delay>=15?'Left '+f.delay+' min late':'Left on time'}<small>Actual result</small></div>`:`<div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>${f.risk}% chance of delay</small></div>`}
-  <div class="price">${peso(f.price)}${f.real?'<small class="note" style="display:block;font-family:Public Sans,sans-serif;font-size:.8rem;font-weight:400">estimated price</small>':''}</div>${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button><a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${airlineUrl(f)}">Book with airline</a>`:''}${f.real&&act?`<button class="btn ghost" type="button" data-act="track" data-k="${key(f)}">Track this flight</button>`:''}</div></article>`;
+  ${act&&!f.departed?`<a class="fare" target="_blank" rel="noopener" href="${fareUrl(f)}">See live price on Google Flights ↗</a>`:''}${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button><a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${airlineUrl(f)}">Book with airline</a>`:''}${f.real&&act?`<button class="btn ghost" type="button" data-act="track" data-k="${key(f)}">Track this flight</button>`:''}</div></article>`;
 }
 
 // state
@@ -210,7 +212,7 @@ $('#sf').onsubmit=async e=>{
   let list=null,real=false;
   if(LIVE){out.innerHTML='<p class="note">Looking up real flights…</p>';list=await realFlights(a,b,d);real=!!(list&&list.length)}
   if(!real)list=flights(a,b,d);
-  $('#src').textContent=real?(d==today()?'Real flights for today from Aviationstack. Delay risk is our estimate, and prices are estimates.':'Typical schedule based on today’s real flights. Times and availability on this date are not confirmed. Delay risk and prices are estimates.'):'No real flights found for this route, so these are sample flights and prices.';
+  $('#src').textContent=real?(d==today()?'Real flights for today from Aviationstack. Delay risk is our estimate. Prices are not shown; use the live price link on each flight.':'Typical schedule based on today’s real flights. Times and availability on this date are not confirmed. Delay risk is our estimate. Use the live price link for fares.'):'No real flights found for this route, so these are sample flights.';
   if(!list.length){out.innerHTML='<p class="note">No direct flights for this route. Try Manila to Cebu, Davao, Iloilo, Puerto Princesa, Singapore, Hong Kong, Tokyo or Seoul.</p>';return}
   const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),m=[...(open.length?open:list)].sort((x,y)=>x.risk-y.risk)[0];
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
@@ -232,7 +234,7 @@ document.addEventListener('click',e=>{
 });
 function openBook(f){
   $('#dbody').innerHTML=`<form method="dialog" id="bf"><h2 style="margin:0">Book flight ${f.no}</h2>
-  <p class="note" style="margin:0">${f.from} to ${f.to}, ${hm(f.dep)}, ${peso(f.price*$('#pax').value)} for ${$('#pax').value} passenger(s)</p>
+  <p class="note" style="margin:0">${f.from} to ${f.to}, departs ${hm(f.dep)}, ${$('#pax').value} passenger(s). Prices are not set in this demo; check the live price link on the flight.</p>
   <label>Full name<input id="pn" required autocomplete="name"></label>
   <label>Email<input id="pe" type="email" required autocomplete="email"></label>
   <p class="note" style="margin:0">This is a demo. No payment is taken and no ticket is issued.</p>
