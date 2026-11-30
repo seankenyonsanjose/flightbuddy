@@ -4,88 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FlightBuddy: delay prediction and rebooking</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#F1F6FB;--card:#fff;--ink:#0F2A4A;--muted:#52667C;--line:#D2DDE9;--brand:#1457B8;--on:#fff;--low:#16794D;--mid:#8F5A00;--high:#B3261E;--lowbg:#E2F4EA;--midbg:#FFF0D2;--highbg:#FBE3E0;
+:root{--bg:#EDF1F7;--card:#fff;--soft:#F5F7FB;--ink:#0B1B33;--muted:#5B6B82;--line:#DAE2EE;--brand:#2F54EB;--on:#fff;--low:#16794D;--mid:#8F5A00;--high:#B3261E;--lowbg:#E2F4EA;--midbg:#FFF0D2;--highbg:#FBE3E0;--shadow:0 1px 2px rgba(11,27,51,.06),0 8px 24px rgba(11,27,51,.07);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0A1522;--card:#12223A;--ink:#E6EEF8;--muted:#9DB1C7;--line:#27415E;--brand:#6AAAF7;--on:#08111D;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0A1522;--card:#12223A;--ink:#E6EEF8;--muted:#9DB1C7;--line:#27415E;--brand:#6AAAF7;--on:#08111D;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070E1A;--card:#0F1B2E;--soft:#0B1626;--ink:#E8EEF8;--muted:#97A8C0;--line:#223350;--brand:#8FA8FF;--on:#0A1226;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#070E1A;--card:#0F1B2E;--soft:#0B1626;--ink:#E8EEF8;--muted:#97A8C0;--line:#223350;--brand:#8FA8FF;--on:#0A1226;--low:#5BD79A;--mid:#F5BE55;--high:#FF8B7D;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
-h1,h2,.brand,.times b,.price{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-header{padding:24px 0 8px}
-.brand{font-size:2.4rem;font-weight:700;color:var(--brand);line-height:1}
-header p{margin:4px 0 0;color:var(--muted)}
-nav{display:flex;gap:4px;margin:16px 0;border-bottom:2px solid var(--line)}
-nav button{background:none;border:0;padding:10px 16px;font:600 1rem "Public Sans",sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
-nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+a{color:var(--brand)}
+h1,h2,.brand,.count,.price{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
+.times b,.codes span:nth-child(2),.pass .al small{font-family:"DM Mono",ui-monospace,monospace}
+.hero{background:radial-gradient(60% 120% at 90% 0%,rgba(143,168,255,.35),transparent 60%),radial-gradient(40% 80% at 0% 100%,rgba(255,140,80,.22),transparent 60%),linear-gradient(165deg,#0B1B33,#142F66);color:#fff;padding:30px 16px 76px}
+.hero .in{max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.9rem;font-weight:700;line-height:1;color:#fff}
+.brand svg{width:34px;height:34px;padding:7px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff}
+.hero p{margin:14px 0 0;max-width:44ch;font-size:1.05rem;color:rgba(255,255,255,.82)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+nav{display:flex;gap:4px;padding:4px;margin:-30px auto 20px;width:max-content;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);position:relative}
+nav button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:12px;padding:10px 18px;font:600 .95rem "DM Sans",sans-serif;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+nav button svg{width:20px;height:20px;flex:none}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{background:var(--brand);color:var(--on)}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
 form.search{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
 form.search .row2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
-label{display:grid;gap:4px;font-size:.9rem;color:var(--muted);font-weight:500}
-select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
-.btn{background:var(--brand);color:var(--on);border:0;border-radius:6px;padding:10px 18px;font:600 1rem "Public Sans",sans-serif;cursor:pointer}
-.btn.ghost{background:none;color:var(--brand);border:1px solid var(--brand)}
-.swap{padding:10px 12px}
-h2{font-size:1.6rem;margin:24px 0 8px}
+label{display:grid;gap:6px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+select,input{font:500 1rem "DM Sans",sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.btn{display:inline-block;background:var(--brand);color:var(--on);border:0;border-radius:12px;padding:12px 18px;font:600 1rem "DM Sans",sans-serif;cursor:pointer;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:none;color:var(--brand);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand)}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.swap{width:44px;height:44px;padding:0;border-radius:50%;font-size:1.1rem}
+h2{font-size:1.7rem;font-weight:700;margin:28px 0 8px;line-height:1.15}
 .note{color:var(--muted);font-size:.9rem;margin:8px 0}
-.pass{display:grid;grid-template-columns:1fr 210px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;position:relative}
-.pass .main{padding:16px 20px}
-.pass .stub{padding:16px 20px;border-left:2px dashed var(--line);display:grid;gap:8px;align-content:start;position:relative}
+.empty{margin-top:28px;text-align:center;color:var(--muted)}
+.pass{display:grid;grid-template-columns:1fr 220px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:14px 0;position:relative;box-shadow:var(--shadow)}
+.pass .main{padding:18px 22px}
+.pass .stub{padding:18px 20px;border-left:2px dashed var(--line);display:grid;gap:10px;align-content:start;position:relative;background:var(--soft);border-radius:0 18px 18px 0}
 .pass .stub::before,.pass .stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
 .pass .stub::before{top:-11px;clip-path:inset(50% 0 0 0)}.pass .stub::after{bottom:-11px;clip-path:inset(0 0 50% 0)}
-.al{font-weight:600}.al small{color:var(--muted);font-weight:400;margin-left:8px}
-.times{display:flex;align-items:center;gap:12px;margin-top:8px}.times b{font-size:2.2rem;line-height:1}
-.line{flex:1;height:2px;background:linear-gradient(90deg,var(--line),var(--brand),var(--line))}
-.codes{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
-details{margin-top:10px;font-size:.9rem}summary{cursor:pointer;color:var(--brand);font-weight:500}
+.al{font-weight:700;font-size:1.05rem}.al small{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:8px}
+.times{display:flex;align-items:center;gap:14px;margin-top:10px}.times b{font-size:2rem;font-weight:500;line-height:1;letter-spacing:-.04em}
+.line{flex:1;height:2px;position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px)}
+.line::before,.line::after{content:"";position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--brand)}.line::before{left:0}.line::after{right:0}
+.codes{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--muted);font-size:.85rem}
+details{margin-top:12px;font-size:.9rem}summary{cursor:pointer;color:var(--brand);font-weight:600}
 details li{margin:4px 0;color:var(--muted)}details li b{color:var(--ink)}
-.risk{border-radius:8px;padding:8px 10px;font-weight:600}.risk small{display:block;font-weight:400}
+.risk{border-radius:12px;padding:10px 12px;font-weight:700}.risk small{display:block;font-weight:500}
 .risk.low{background:var(--lowbg);color:var(--low)}.risk.mid{background:var(--midbg);color:var(--mid)}.risk.high{background:var(--highbg);color:var(--high)}
-.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.bar{height:8px;background:rgba(127,127,127,.25);border-radius:4px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:currentColor;border-radius:4px}
 .price{font-size:2rem;font-weight:700}
 .status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.pill{border-radius:99px;padding:2px 10px;font-weight:600;font-size:.9rem}
+.pill{border-radius:99px;padding:3px 12px;font-weight:700;font-size:.85rem}
 .pill.low{background:var(--lowbg);color:var(--low)}.pill.high{background:var(--highbg);color:var(--high)}.pill.mid{background:var(--midbg);color:var(--mid)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px);padding:20px}
-dialog::backdrop{background:rgba(5,12,22,.6)}
-dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:flex-end}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:22px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,12,22,.6);backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:14px}.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;z-index:40;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
 #toast.on{opacity:1}
-
 .fare{color:var(--brand);font-weight:600;font-size:.95rem}
-.sens{border-collapse:collapse;width:100%;font-size:.9rem}.sens th,.sens td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-.count{font:700 2.4rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:14px 0 4px}
-.prog{display:flex;align-items:center;gap:12px;margin:18px 0 8px;font-weight:600}
-.track{position:relative;flex:1;height:6px;background:var(--line);border-radius:3px}
-.track .fill{height:100%;background:var(--brand);border-radius:3px}
-.plane{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(90deg);color:var(--brand);background:var(--bg);border-radius:50%;padding:2px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:18px 0}
+.count{font-size:2.6rem;font-weight:700;line-height:1.05;margin:16px 0 4px}
+.prog{display:flex;align-items:center;gap:12px;margin:18px 0 8px;font:500 1rem "DM Mono",ui-monospace,monospace}
+.track{position:relative;flex:1;height:8px;background:var(--line);border-radius:4px}
+.track .fill{height:100%;background:var(--brand);border-radius:4px}
+.plane{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(90deg);color:var(--brand);background:var(--card);border-radius:50%;padding:2px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:20px 0}
 .steps li{text-align:center;position:relative;font-size:.85rem;color:var(--muted)}
 .steps li::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--line);margin:0 auto 6px;position:relative;z-index:1}
 .steps li::after{content:"";position:absolute;top:6px;left:50%;width:100%;height:2px;background:var(--line)}
 .steps li:last-child::after{display:none}
 .steps li.done::before,.steps li.cur::before{background:var(--brand)}
 .steps li.done::after{background:var(--brand)}
-.steps li.cur{color:var(--ink);font-weight:600}.steps li.cur::before{box-shadow:0 0 0 5px rgba(20,87,184,.25)}
-@media (max-width:640px){form.search{grid-template-columns:1fr}form.search .row2{grid-template-columns:1fr}.swap{justify-self:start}
-.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line)}
+.steps li.cur{color:var(--ink);font-weight:700}.steps li.cur::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 28%,transparent)}
+@media (max-width:640px){
+.hero{padding:24px 16px 64px}
+.wrap{padding-bottom:110px}
+nav{position:fixed;z-index:30;left:0;right:0;bottom:0;margin:0;width:auto;border-radius:0;border-width:1px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;box-shadow:0 -6px 20px rgba(11,27,51,.12)}
+nav button{flex:1;flex-direction:column;gap:2px;padding:8px 4px;font-size:.75rem}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+form.search{grid-template-columns:1fr}form.search .row2{grid-template-columns:1fr 1fr}form.search .row2 .btn{grid-column:1/-1}.swap{justify-self:center}
+.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line);border-radius:0 0 18px 18px}
 .pass .stub::before,.pass .stub::after{top:-11px;bottom:auto;clip-path:none;width:20px}.pass .stub::before{left:-11px}.pass .stub::after{left:auto;right:-11px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<header class="hero"><div class="in">
+<div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>FlightBuddy</div>
+<p>Check delay risk before you book, and get backup flights if your plans change.</p>
+</div></header>
 <div class="wrap">
-<header><div class="brand">FlightBuddy</div><p>Check delay risk before you book, and get backup flights if your plans change.</p></header>
-<nav role="tablist">
-<button role="tab" aria-selected="true" data-tab="find">Find flights</button>
-<button role="tab" aria-selected="false" data-tab="track">Track a flight</button>
-<button role="tab" aria-selected="false" data-tab="trips">My trips</button>
-<button role="tab" aria-selected="false" data-tab="method">How the score works</button>
+<nav role="tablist" aria-label="Sections">
+<button role="tab" aria-selected="true" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Find flights</span></button>
+<button role="tab" aria-selected="false" data-tab="track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span>Track a flight</span></button>
+<button role="tab" aria-selected="false" data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span>My trips</span></button>
 </nav>
 
 <section id="find">
@@ -96,7 +113,7 @@ dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:fle
 <div class="row2"><label>Date<input type="date" id="date" required></label><label>Passengers<select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="btn" type="submit">Search flights</button></div>
 </form>
 <p class="note" id="src">Flights shown are today’s real flights. For other dates, we link to Google Flights.</p>
-<div id="results"></div>
+<div id="results"><div class="empty"><p>Pick a route and date to see delay risk for each flight.</p></div></div>
 </section>
 
 <section id="track" hidden>
@@ -109,53 +126,7 @@ dialog form{display:grid;gap:12px}.acts{display:flex;gap:8px;justify-content:fle
 </section>
 
 <section id="trips" hidden><div id="tlist"></div></section>
-
-<section id="method" hidden>
-<h2>How the delay-risk score works</h2>
-<p>The score runs from 0 to 100 and ranks flights by how likely they are to run late. It is a <b>relative risk score, not a probability</b>, and it uses only factors we can observe.</p>
-<div class="panel">
-<p style="margin-top:0"><b>Score = 100 × ( 0.87 × reactionary pressure + 0.13 × weather severity )</b></p>
-<ul>
-<li><b>Reactionary pressure</b> = 50% how late this airline’s flights on this route have been today + 50% time-of-day index. If fewer than 5 flights have left, or the date is in the future, it is the time-of-day index only.</li>
-<li><b>Airline lateness today</b> is the share of its departed flights that left 15+ minutes late, blended with the route’s overall share (like adding 2 flights of route-average behaviour) so a few flights cannot swing it.</li>
-<li><b>Time-of-day index</b> rises evenly from 0 at 06:00 to 1 at 22:00.</li>
-<li><b>Weather severity</b> is the worse of the two airports, on a 0 to 1 scale (clear 0 up to thunderstorms 1), from the live airport report or the forecast.</li>
-<li><b>Labels:</b> Low is below 33, Medium is 33 to 66, High is 67 or more (equal thirds of the scale).</li>
-</ul></div>
-<h2>Where each number comes from</h2>
-<div style="overflow-x:auto"><table class="sens">
-<tr><th>Choice</th><th>Basis</th><th>Type</th></tr>
-<tr><td>0.87 / 0.13 split</td><td>Eurocontrol 2023: knock-on (reactionary) delay added 8.2 min per flight and weather-related departure delay about 1.2 min, so 8.2 / (8.2 + 1.2) = 0.87</td><td>Published data (Europe)</td></tr>
-<tr><td>Reactionary pressure is the main factor</td><td>A late-arriving aircraft is a leading cause of delays (US Bureau of Transportation Statistics) and about 48% of delay minutes in Europe in Q3 2023</td><td>Published data</td></tr>
-<tr><td>Using the same airline’s lateness</td><td>Knock-on delay follows aircraft rotations, which stay within an airline’s own operations</td><td>Published research</td></tr>
-<tr><td>Time-of-day rises through the day</td><td>Eurocontrol reports knock-on delays peak in the afternoon and evening. The straight-line shape is the simplest rising form</td><td>Direction from data, shape assumed</td></tr>
-<tr><td>50/50 blend</td><td>No data favours either input, so they are weighted equally</td><td>Assumption</td></tr>
-<tr><td>Blend of 2 route-average flights</td><td>Standard shrinkage for small samples. Tested below</td><td>Assumption</td></tr>
-<tr><td>Weather scale</td><td>Ordered by how much each condition limits airport operations: thunderstorms, fog, heavy rain, rain, cloud, clear. The spacing is not measured</td><td>Assumption</td></tr>
-<tr><td>Thresholds 33 / 67</td><td>Equal thirds, not tuned</td><td>Convention</td></tr>
-</table></div>
-<h2>What we left out, and why</h2>
-<ul><li><b>Typhoon-season bonus:</b> actual weather is already measured, so a seasonal bonus would count it twice.</li>
-<li><b>Airline handling and air-traffic delays:</b> they are real causes, but we have no data on them.</li></ul>
-<h2>Limits</h2>
-<ul><li>The published figures come from Europe and the US, not the Philippines, and the score has not yet been validated against Philippine delay records.</li>
-<li>On one route and day, weather is the same for every flight, so it moves all scores together. The ranking comes from airline lateness and departure time.</li>
-<li>Future dates use time of day and weather only, because lateness is not known yet.</li></ul>
-<h2>Validation plan</h2>
-<p>Fit the same factors to a large public dataset of real flight delays, test the model on flights it has not seen, and then repeat with Philippine data.</p>
-<h2>Robustness check</h2>
-<p class="note">Changes some of the assumed settings and measures how much the ranking of your last search changes.</p>
-<button type="button" class="btn ghost" id="sensbtn">Run robustness check</button>
-<div id="sens"></div>
-<h2>Sources</h2>
-<ul>
-<li><a href="https://www.eurocontrol.int/archive_download/all/node/14677" target="_blank" rel="noopener">Eurocontrol, annual delay report for 2023</a></li>
-<li><a href="https://www.eurocontrol.int/archive_download/all/node/15034" target="_blank" rel="noopener">Eurocontrol, delay digest for Q3 2023</a></li>
-<li><a href="https://www.bts.gov/topics/airlines-and-airports/understanding-reporting-causes-flight-delays-and-cancellations" target="_blank" rel="noopener">US Bureau of Transportation Statistics, causes of flight delays</a></li>
-<li><a href="https://vtechworks.lib.vt.edu/server/api/core/bitstreams/4f69b956-5193-4943-aa9c-cc47acd606b5/content" target="_blank" rel="noopener">Virginia Tech study on delay propagation</a></li>
-</ul>
-</section>
-<p class="note" style="text-align:center">Flight schedules for future dates by <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a>.</p>
+<p class="note" style="text-align:center;margin-top:32px">Flight schedules for future dates by <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a>.</p>
 </div>
 
 <dialog id="dlg"><div id="dbody"></div></dialog>
@@ -180,7 +151,7 @@ const WXC={};
 const wx=(ap,d)=>{const c=WXC[ap+d];if(c)return[c.cond,c.points,c.src,c.detail];const r=rn(ap+d);return WX[r<.4?0:r<.7?1:r<.9?2:3]};
 const wxTag=w=>w[0]+' ('+(w[2]||'sample')+')';
 async function loadWx(a,b,d){await Promise.all([a,b].map(async ap=>{try{if(WXC[ap+d])return;const r=await fetch('/api/weather?airport='+ap+'&date='+d);if(r.ok)WXC[ap+d]=await r.json()}catch(e){}}))}
-const lv=s=>s<33?['Low','low']:s<67?['Medium','mid']:['High','high'];
+const lv=s=>s<30?['Low','low']:s<50?['Medium','mid']:['High','high'];
 
 function flights(a,b,d){
   const r=route(a,b);if(!r)return[];
@@ -188,7 +159,12 @@ function flights(a,b,d){
     const al=AL[(hs(a+b)+i)%3],k=a+b+i,dep=H*60+(hs(k)%4)*10;
     const f={no:al[1]+(100+hs(a+b+al[1]+i)%800),al:al[0],from:a,to:b,date:d,dep,arr:dep+r[2],dur:r[2],
       price:Math.round(r[3]*al[2]*(H>=17||H<7?1.08:1)*(1+rn(k+d)*.25)/10)*10};
-    score(f,r,null,'Sample flight: no real route data');
+    const w1=wx(a,d),w2=wx(b,d),w=Math.max(w1[1],w2[1]),m=+d.slice(5,7),h=dep/60;
+    const hist=Math.round(r[4]*80),tm=h>=17?10:h<9?-4:3,se=m>=6&&m<=11?6:0;
+    f.risk=Math.max(5,Math.min(95,hist+tm+w+se));
+    f.fx=[['Route baseline','Assumed starting level for this route (not measured data)',hist],
+      ['Time of day',h>=17?'Evening flights collect earlier delays':h<9?'Early flights are usually on time':'Midday flights are average',tm],
+      ['Weather',a+': '+wxTag(w1)+', '+b+': '+wxTag(w2),w],['Season',se?'Typhoon season (June to November)':'Outside typhoon season',se]];
     return f});
 }
 const RC={};
@@ -196,22 +172,13 @@ const hmin=t=>+t.slice(11,13)*60+ +t.slice(14,16);
 const nowMin=()=>{const n=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'});return +n.slice(11,13)*60+ +n.slice(14,16)};
 const PH=new Set(['MNL','CEB','DVO','ILO','PPS']);
 const RL={};
-const CFG={wR:.87,wW:.13,k:2,todw:.5,t0:6,t1:22};
-const clamp01=x=>Math.max(0,Math.min(1,x));
-function calcScore(f,c){
-  const T=clamp01((f.cmp.h-c.t0)/(c.t1-c.t0));
-  let R=T,Lf=null;
-  if(f.cmp.Lr!=null){Lf=(f.cmp.la+c.k*f.cmp.Lr)/(f.cmp.na+c.k);R=(1-c.todw)*Lf+c.todw*T}
-  return{score:Math.round(100*(c.wR*R+c.wW*f.cmp.W)),T,Lf,R}}
-function score(f,r,obs,note){
-  const d=f.date,w1=wx(f.from,d),w2=wx(f.to,d),W=clamp01(Math.max(w1[1],w2[1])/30);
-  const a=(obs&&obs.air[f.al])||{late:0,n:0};
-  f.cmp={h:f.dep/60,W,Lr:obs?obs.late/obs.n:null,la:a.late,na:a.n};
-  const x=calcScore(f,CFG);f.risk=x.score;
-  const base=CFG.wR*100,tPts=Math.round(base*(obs?CFG.todw:1)*x.T),rPts=obs?Math.round(base*(1-CFG.todw)*x.Lf):0,wPts=Math.round(100*CFG.wW*W);
-  f.fx=[obs?['Delays today on this route',a.late+' of '+a.n+' departed flights by this airline went 15+ min late (route overall: '+obs.late+' of '+obs.n+'); the airline figure is blended with the route figure',rPts]:['Delays today on this route',note,0],
-    ['Time of day','Delays build up through the day, so later departures score higher',tPts],
-    ['Weather',f.from+': '+wxTag(w1)+', '+f.to+': '+wxTag(w2),wPts]];
+function score(f,r,obs,fut){
+  const d=f.date,w1=wx(f.from,d),w2=wx(f.to,d),w=Math.max(w1[1],w2[1]),m=+d.slice(5,7),h=f.dep/60;
+  const hist=obs?Math.round(obs.late/obs.n*80):0,tm=h>=17?10:h<9?-4:3,se=m>=6&&m<=11?6:0;
+  f.risk=Math.max(5,Math.min(95,hist+tm+w+se));
+  f.fx=[obs?['Route today',obs.late+' of '+obs.n+' flights on this route that already left went 15+ min late',hist]:['Route today',fut?'Not available for future dates, so the score uses weather, time of day and season only':'Not enough flights have left yet to measure (not used)',0],
+    ['Time of day',h>=17?'Evening flights collect earlier delays':h<9?'Early flights are usually on time':'Midday flights are average',tm],
+    ['Weather',f.from+': '+wxTag(w1)+', '+f.to+': '+wxTag(w2),w],['Season',se?'Typhoon season (June to November)':'Outside typhoon season',se]];
 }
 async function realFlights(a,b,d){
   try{
@@ -224,9 +191,8 @@ async function realFlights(a,b,d){
       f.cancelled=x.status=='cancelled';
       f.departed=f.cancelled||(!fut&&(f.status=='active'||f.status=='landed'||(x.live&&x.live.is_ground===false)||dep+delay<=nm));
       RC[x.no+d]=f;return f});
-    const done=list.filter(f=>f.departed&&!f.cancelled);let obs=null;
-    if(!fut&&done.length>=5){obs={n:done.length,late:done.filter(f=>f.delay>=15).length,air:{}};done.forEach(f=>{const o=obs.air[f.al]||(obs.air[f.al]={late:0,n:0});o.n++;if(f.delay>=15)o.late++})}
-    list.forEach(f=>score(f,r,obs,fut?'Not available for future dates, so the score uses time of day and weather only':'Fewer than 5 flights have left, so this is not measured yet (time of day and weather only)'));
+    const done=list.filter(f=>f.departed&&!f.cancelled),obs=(!fut&&done.length>=5)?{n:done.length,late:done.filter(f=>f.delay>=15).length}:null;
+    list.forEach(f=>score(f,r,obs,fut));
     list.sort((p,q)=>p.dep-q.dep);RL[a+b+d]=list;return list;
   }catch(e){return null}
 }
@@ -242,7 +208,7 @@ function card(f,act){
   return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small></div>
   <div class="times"><b>${hm(f.dep)}</b><span class="line"></span><b>${hm(f.arr)}</b></div>
   <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
-  ${f.typical?`<div class="note">Typical schedule based on today’s flights, so it may not operate on this date. <a class="fare" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('Flight '+f.no)}">Check which days it operates ↗</a></div>`:''}${f.future?'<div class="note">Scheduled for this date (flight schedules by AeroDataBox)</div>':''}${f.real&&!f.future?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.rank?`<div class="note">Delay-risk rank ${f.rank} of ${f.of} (1 = least likely to be delayed)</div>`:''}${f.real&&f.departed?'':`<details><summary>Why risk score ${f.risk}?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul><div class="note">The weights come from published delay-cause data, and every assumption is listed under “How the score works”.</div></details>`}</div>
+  ${f.typical?`<div class="note">Typical schedule based on today’s flights, so it may not operate on this date. <a class="fare" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('Flight '+f.no)}">Check which days it operates ↗</a></div>`:''}${f.future?'<div class="note">Scheduled for this date (flight schedules by AeroDataBox)</div>':''}${f.real&&!f.future?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.rank?`<div class="note">Delay-risk rank ${f.rank} of ${f.of} (1 = least likely to be delayed)</div>`:''}${f.real&&f.departed?'':`<details><summary>Why risk score ${f.risk}?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul><div class="note">The weights are our own assumptions, not trained on historical data.</div></details>`}</div>
   <div class="stub">${f.real&&f.departed?`<div class="risk ${f.cancelled?'high':f.delay>=15?'mid':'low'}">${f.cancelled?'Cancelled':f.delay>=15?'Left '+f.delay+' min late':'Left on time'}<small>Actual result</small></div>`:`<div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>Risk score ${f.risk} / 100</small></div>`}
   ${act&&!f.departed?`<a class="fare" target="_blank" rel="noopener" href="${fareUrl(f)}">See live price on Google Flights ↗</a>`:''}${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button><a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${airlineUrl(f)}">Book with airline</a>`:''}${f.real&&!f.future&&act?`<button class="btn ghost" type="button" data-act="track" data-k="${key(f)}">Track this flight</button>`:''}</div></article>`;
 }
@@ -256,7 +222,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTim
 // tabs
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x==b));
-  ['find','track','trips','method'].forEach(id=>$('#'+id).hidden=id!=b.dataset.tab);
+  ['find','track','trips'].forEach(id=>$('#'+id).hidden=id!=b.dataset.tab);
   if(b.dataset.tab=='trips')renderTrips();
 });
 
@@ -284,7 +250,7 @@ $('#sf').onsubmit=async e=>{
   $('#src').textContent=real?(d==today()?'Real flights for today from Aviationstack. Delay risk is our estimate. Prices are not shown; use the live price link on each flight.':'Scheduled flights for this date from AeroDataBox. Delay risk is our estimate. Use the live price link for fares.'):'Live data is not available right now, so these are SAMPLE flights, not real ones.';
   if(!list.length){out.innerHTML='<p class="note">No direct flights for this route. Try Manila to Cebu, Davao, Iloilo, Puerto Princesa, Singapore, Hong Kong, Tokyo or Seoul.</p>';return}
   const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),m=[...(open.length?open:list)].sort((x,y)=>x.risk-y.risk)[0];
-  const ranked=[...open].sort((x,y)=>x.risk-y.risk||x.dep-y.dep);ranked.forEach((f,i)=>{f.rank=i+1;f.of=ranked.length});LAST=ranked.length?ranked:null;
+  const ranked=[...open].sort((x,y)=>x.risk-y.risk||x.dep-y.dep);ranked.forEach((f,i)=>{f.rank=i+1;f.of=ranked.length});
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
   <p class="note">Weather: ${a} ${w1[3]||w1[0].toLowerCase()} (${w1[2]||'sample'}), ${b} ${w2[3]||w2[0].toLowerCase()} (${w2[2]||'sample'}).</p>
   ${open.length?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay-risk score${list.length>open.length?' among flights that have not left':''} (${m.risk} / 100).</p>`:''}`+(open.length?'<p class="note">Sorted from least to most likely to be delayed. The risk score (0 to 100) is a rule-based estimate, not a probability.</p>'+ranked.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
@@ -294,7 +260,6 @@ $('#sf').onsubmit=async e=>{
 document.addEventListener('click',e=>{
   if(e.target.id=='clear'){if(confirm('Remove all saved trips from this browser?')){trips=[];save();renderTrips();toast('All trips cleared')}return}
   if(e.target.id=='todaybtn'){$('#date').value=today();$('#sf').requestSubmit();return}
-  if(e.target.id=='sensbtn'){runSensitivity();return}
   if(e.target.id=='trefresh'){refreshTrack();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const f=unkey(b.dataset.k);
@@ -334,7 +299,7 @@ async function renderTrips(){
   el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>My trips</h2><button type="button" class="btn ghost" id="clear">Clear all trips</button></div>'+trips.map(t=>{
     const [lbl,c]=lv(t.f.risk),alt=backups(t.f);
     return `<div style="margin-bottom:28px"><p style="margin:0"><b>${esc(t.name)}</b>, reference ${t.ref}</p>${card(t.f,'')}
-    ${t.f.risk>=33?(alt.length?`<p class="note"><span class="pill ${c}">${lbl} risk</span> Lower-risk flights you can switch to:</p>`+alt.map(f=>card(f,'rebook').replace('data-act="rebook"',`data-act="rebook" data-ref="${t.ref}"`)).join(''):`<p class="note"><span class="pill ${c}">${lbl} risk</span> No lower-risk flights are left on this route.</p>`):'<p class="note"><span class="pill low">Low risk</span> No action needed. We will suggest backups if the risk goes up.</p>'}</div>`}).join('');
+    ${t.f.risk>=30?(alt.length?`<p class="note"><span class="pill ${c}">${lbl} risk</span> Lower-risk flights you can switch to:</p>`+alt.map(f=>card(f,'rebook').replace('data-act="rebook"',`data-act="rebook" data-ref="${t.ref}"`)).join(''):`<p class="note"><span class="pill ${c}">${lbl} risk</span> No lower-risk flights are left on this route.</p>`):'<p class="note"><span class="pill low">Low risk</span> No action needed. We will suggest backups if the risk goes up.</p>'}</div>`}).join('');
 }
 
 // tracker
@@ -344,7 +309,7 @@ async function liveStatus(no){
 }
 const lt=t=>t?String(t).slice(11,16):'not available'; // Aviationstack sends local airport time, so show it as-is
 function lookup(no,d){for(const r of R)for(const [a,b] of [[r[0],r[1]],[r[1],r[0]]]){const f=find(a,b,d,no);if(f)return f}return null}
-let TT=null,tick=null,LAST=null;
+let TT=null,tick=null;
 const hmMs=ms=>new Date(ms).toISOString().slice(11,16);
 const fmtDur=m=>{m=Math.max(0,Math.round(m));return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m'};
 const manilaNow=()=>Date.parse(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'}).replace(' ','T')+'Z');
@@ -366,19 +331,6 @@ function trackState(T){
   else if(now>=expDep)idx=1;
   const p=idx==3?1:idx==0?0:Math.min(1,Math.max(.03,(now-expDep)/(expArr-expDep)));
   return{idx,now,expDep,expArr,p}}
-function spearman(a,b){
-  const rk=v=>{const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=[];let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]==idx[i][0])j++;const av=(i+j)/2+1;for(let t=i;t<=j;t++)r[idx[t][1]]=av;i=j+1}return r};
-  const x=rk(a),y=rk(b),n=a.length,mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;let sxy=0,sxx=0,syy=0;
-  for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}
-  return sxx&&syy?sxy/Math.sqrt(sxx*syy):1}
-function runSensitivity(){
-  const out=$('#sens');
-  if(!LAST||LAST.length<4){out.innerHTML='<p class="note">Search a route first and run this again. It needs at least 4 upcoming flights.</p>';return}
-  const base=LAST.map(f=>calcScore(f,CFG).score),bi=base.indexOf(Math.min(...base));
-  const V=[['Weather weight halved',{wW:.065,wR:.935}],['Weather weight doubled',{wW:.26,wR:.74}],['Blend of 1 route-average flight (was 2)',{k:1}],['Blend of 4 route-average flights',{k:4}],['Time-of-day share 30% (was 50%)',{todw:.3}],['Time-of-day share 70%',{todw:.7}],['Time ramp 05:00 to 23:00',{t0:5,t1:23}],['Time ramp 07:00 to 21:00',{t0:7,t1:21}]];
-  const rows=V.map(([n,o])=>{const c={...CFG,...o},sc=LAST.map(f=>calcScore(f,c).score);return '<tr><td>'+n+'</td><td>'+spearman(base,sc).toFixed(2)+'</td><td>'+(sc[bi]==Math.min(...sc)?'yes':'no')+'</td></tr>'}).join('');
-  out.innerHTML='<p class="note">Based on '+LAST.length+' upcoming flights from your last search. A rank correlation of 1.00 means the ranking is identical to the baseline.</p><div style="overflow-x:auto"><table class="sens"><tr><th>Change</th><th>Rank correlation</th><th>Same lowest-risk flight?</th></tr>'+rows+'</table></div>';
-}
 function drawTrack(){
   const T=TT,out=$('#tresult');if(!T)return;
   const st=trackState(T),pct=Math.round(st.p*100);
