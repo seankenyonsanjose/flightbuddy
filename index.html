@@ -207,19 +207,26 @@ html:has(dialog[open]){overflow:hidden}
 <div class="how-body">
 <p>The score runs from 0 to 100 and ranks today’s flights by how likely they are to run late. It is a <b>relative risk score, not a probability</b>, and it uses only factors we can observe. A delay can only pile up if there is one to pass along, so time of day <b>amplifies</b> measured lateness and never adds risk by itself.</p>
 <h3>What goes into a score</h3>
-<div class="mix" role="img" aria-label="Airline lateness up to 43.5 percent, time of day up to 43.5 percent, weather up to 13 percent"><i style="width:43.5%;background:var(--c1)"></i><i style="width:43.5%;background:var(--c2)"></i><i style="width:13%;background:var(--c3)"></i></div>
-<div class="legend"><span style="--c:var(--c1)">Airline lateness today</span><span style="--c:var(--c2)">Time of day</span><span style="--c:var(--c3)">Weather</span></div>
+<div class="mix" role="img" aria-label="Lateness amplified by time of day, up to 87 percent; weather, up to 13 percent"><i style="width:87%;background:var(--c1)"></i><i style="width:13%;background:var(--c3)"></i></div>
+<div class="legend"><span style="--c:var(--c1)">Lateness, amplified by time of day (up to 87%)</span><span style="--c:var(--c3)">Weather (up to 13%)</span></div>
 <div class="fac">
-<div style="--c:var(--c1)"><b>Airline lateness today<span>up to 43.5%</span></b><p>The share of this airline’s departed flights on the route that left 15+ minutes late, blended with the route’s overall share (like adding 2 flights of route-average behaviour). The route’s share counts 3 extra on-time flights, so a few flights cannot produce an extreme figure.</p></div>
-<div style="--c:var(--c2)"><b>Time of day<span>up to 43.5%</span></b><p>Multiplies the lateness: ×0.5 at 06:00, rising evenly to ×1.0 at 22:00, because later flights have more flights left to carry a delay. With no lateness it adds nothing.</p></div>
+<div style="--c:var(--c1)"><b>Airline lateness today<span>up to 87%</span></b><p>The share of this airline’s departed flights on the route that left 15+ minutes late, blended with today’s route average (like adding 2 flights that behave like the route average). The route average counts 3 extra on-time flights, so a few flights cannot produce an extreme figure. If this airline has no departures yet, today’s route rate across all airlines is used instead. That is a weaker signal: one airline’s late aircraft do not delay another’s, so it reflects route-wide conditions only.</p></div>
+<div style="--c:var(--c2)"><b>Time of day<span>×0.5 to ×1.0</span></b><p>Multiplies the lateness: ×0.5 at 06:00, rising evenly to ×1.0 at 22:00, because later flights have more flights left to carry a delay. With no lateness it adds nothing.</p></div>
 <div style="--c:var(--c3)"><b>Weather<span>up to 13%</span></b><p>The worse of the two airports, from 0 (clear) up to about 0.87 (thunderstorms), and 1 with strong wind, using conditions right now at both airports (the latest airport report, or today’s forecast if there is none). The same weather is applied to every flight today, even ones hours away. If weather cannot be loaded for an airport, that airport is left out of the score and the card says so.</p></div>
 </div>
 <div class="formula">Score = 100 × (0.87 × lateness × time-of-day multiplier + 0.13 × weather)</div>
-<p class="note">Lateness = the airline’s late share blended with today’s route share, where the route share is late flights ÷ (departed flights + 3).</p>
+<p class="note">Lateness = the airline’s late share blended with today’s route share, where the route share is late flights ÷ (departed flights + 3). On a flight card, the time-of-day points are the extra points the multiplier adds on top of the lateness points.</p>
 <p class="note"><b>No score for future dates.</b> The score uses how flights are running today, which is not known for later dates, so those flights show the weather outlook only. Early in the day, when few flights have left, the score rests on little data and the flight card says how many flights it is based on.</p>
 <h3>Reading the score</h3>
 <div class="scale"><div class="l">Low<small>below 33</small></div><div class="m">Medium<small>33 to 66</small></div><div class="h">High<small>67 or more</small></div></div>
 <p class="note">Equal thirds of the scale, not tuned. High needs a lot of measured lateness, so it appears rarely.</p>
+<h3>Examples</h3>
+<p class="note">All with calm weather, scores rounded.</p>
+<div class="row"><span class="tag p">0 · Low</span><b>21:00, 10 flights have left, none late</b><p>No lateness, so there is nothing for the evening to amplify. The score is weather only.</p></div>
+<div class="row"><span class="tag a">40 · Medium</span><b>21:00, route 9 of 20 late, this airline 3 of 6</b><p>The airline’s record is blended with the route average, then multiplied by ×0.97 for the evening.</p></div>
+<div class="row"><span class="tag a">64 · Medium</span><b>Same route, this airline 3 of 3 late</b><p>Three late flights in a row count as 76% late, not 100%, because the sample is tiny. It could be a single delayed aircraft.</p></div>
+<div class="row"><span class="tag a">33 · Medium</span><b>Same route, this airline has no departures yet</b><p>The route’s rate across all airlines is used.</p></div>
+<div class="row"><span class="tag a">34 · Medium</span><b>08:00, only 2 flights have left, both late (this airline too)</b><p>The assumed on-time flights hold the figure down, and the morning multiplier is only ×0.56.</p></div>
 <h3>The details</h3>
 <details class="acc"><summary>Where each number comes from</summary>
 <div class="row"><span class="tag p">Published data (Europe)</span><b>0.87 / 0.13 split</b><p>Eurocontrol 2023: knock-on (reactionary) delay added 8.2 min per flight and weather-related departure delay about 1.2 min, so 8.2 / (8.2 + 1.2) = 0.87.</p></div>
@@ -227,7 +234,7 @@ html:has(dialog[open]){overflow:hidden}
 <div class="row"><span class="tag p">Published research</span><b>Using the same airline’s lateness</b><p>Knock-on delay follows aircraft rotations, which stay within an airline’s own operations.</p></div>
 <div class="row"><span class="tag a">Logic from data, size assumed</span><b>Time of day amplifies lateness</b><p>Eurocontrol reports knock-on delays peak in the afternoon and evening, and a delay is needed before it can be passed on. The straight-line rise from ×0.5 to ×1.0 between 06:00 and 22:00 is our assumption.</p></div>
 <div class="row"><span class="tag a">Assumption</span><b>3 assumed on-time flights in the route figure</b><p>Keeps a thin sample from producing an extreme share. The 3 is our choice.</p></div>
-<div class="row"><span class="tag a">Assumption</span><b>Blend of 2 route-average flights for the airline</b><p>Standard shrinkage for small samples. The 2 is our choice.</p></div>
+<div class="row"><span class="tag a">Assumption</span><b>Blend of 2 route-average flights for the airline</b><p>Standard shrinkage for small samples: with few airline flights, the score leans on today’s route average. The 2 is our choice.</p></div>
 <div class="row"><span class="tag a">Assumption</span><b>Weather scale</b><p>Ordered by how much each condition limits airport operations: thunderstorms, heavy rain, fog, rain, cloud, clear. The spacing is not measured.</p></div>
 <div class="row"><span class="tag c">Convention</span><b>Thresholds 33 / 67</b><p>Equal thirds, not tuned.</p></div>
 </details>
@@ -238,6 +245,9 @@ html:has(dialog[open]){overflow:hidden}
 <li>The published figures come from Europe and the US, not the Philippines, and the score has not yet been validated against Philippine delay records.</li>
 <li>On one route and day, weather is the same for every flight, so it moves all scores together. The ranking comes from airline lateness and departure time.</li>
 <li>Weather is a snapshot of right now, so a flight later today may meet different conditions.</li>
+<li>When an airline has no departures yet, its lateness is taken from the route as a whole. That is a weaker signal than the airline’s own record, because delays follow an airline’s own aircraft.</li>
+<li>Weather adds at most 11 points (13% of the score), so on its own it can never move a flight out of Low, even in a thunderstorm.</li>
+<li>A thunderstorm reported in the vicinity of an airport is scored the same as one at the airport, because the weather report is only checked for a thunderstorm code.</li>
 <li>Early in the day the score leans low, because few flights have left and the route share is held down by the 3 assumed on-time flights.</li>
 <li>If the data provider does not report a delay for a departed flight, we count it as on time.</li>
 <li><b>Validation plan:</b> fit the same factors to a large public dataset of real flight delays, test the model on flights it has not seen, then repeat with Philippine data.</li></ul></details>
@@ -245,7 +255,9 @@ html:has(dialog[open]){overflow:hidden}
 <li><a href="https://www.eurocontrol.int/archive_download/all/node/14677" target="_blank" rel="noopener">Eurocontrol, Data Snapshot #44: causes of flight delays (2023)</a></li>
 <li><a href="https://www.eurocontrol.int/archive_download/all/node/15034" target="_blank" rel="noopener">Eurocontrol, delay digest for Q3 2023</a></li>
 <li><a href="https://www.bts.gov/topics/airlines-and-airports/understanding-reporting-causes-flight-delays-and-cancellations" target="_blank" rel="noopener">US Bureau of Transportation Statistics, causes of flight delays</a></li>
-<li><a href="https://vtechworks.lib.vt.edu/server/api/core/bitstreams/4f69b956-5193-4943-aa9c-cc47acd606b5/content" target="_blank" rel="noopener">Virginia Tech study on delay propagation</a></li></ul></details>
+<li><a href="https://vtechworks.lib.vt.edu/items/0df838fa-f268-46be-a36c-b85c56b5742b" target="_blank" rel="noopener">Atallah (2020), Virginia Tech dissertation on flight delay propagation</a></li>
+<li><a href="https://www.eurocontrol.int/archive_download/all/node/9921" target="_blank" rel="noopener">Eurocontrol study of delay propagation using Air France flights (2003)</a></li>
+<li><a href="https://research.polyu.edu.hk/en/publications/airline-delay-propagation-a-simple-method-for-measuring-its-exten-2/" target="_blank" rel="noopener">Brueckner, Czerny and Gaggero (2022), Transportation Research Part B</a></li></ul></details>
 </div></dialog>
 <dialog id="dlg"><div id="dbody"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -303,7 +315,12 @@ function score(f,obs){
   f.cmp={h:f.dep/60,W,late:obs.late,n:obs.n,la:a.late,na:a.n};
   const x=calcScore(f,CFG);f.risk=x.score;
   const base=CFG.wR*100,bPts=Math.round(base*x.Lf*CFG.e0),tPts=Math.round(base*x.Lf*(x.E-CFG.e0)),wPts=Math.round(100*CFG.wW*W);
-  f.fx=[['Delays today on this route',obs.n?(a.late+' of '+a.n+' departed flights by this airline went 15+ min late; route overall '+obs.late+' of '+obs.n+'. Based on '+obs.n+' departed flight'+(obs.n==1?'':'s')+(obs.n<5?' (limited data: few flights have left yet)':'')+'.'):'No flights have left yet, so no delay has been measured',bPts],
+  f.fx=[['Delays today on this route',obs.n?(
+      (a.n?'This airline: '+a.late+' of '+a.n+' departed flights went 15+ min late. ':'No flights by this airline have left yet, so the route’s rate across all airlines is used. ')
+      +'Route overall: '+obs.late+' of '+obs.n+' (counted as '+obs.late+' of '+(obs.n+CFG.pre)+', which includes '+CFG.pre+' assumed on-time flights). '
+      +(a.n&&a.n<5?'With so few airline flights, the airline’s record is blended with the route’s, so it counts as '+Math.round(x.Lf*100)+'% late. ':'')
+      +'Based on '+obs.n+' departed flight'+(obs.n==1?'':'s')+(obs.n<5?' (limited data: few flights have left yet)':'')+'.'
+    ):'No flights have left yet, so no delay has been measured',bPts],
     ['Time of day','Later departures have more flights left to carry a delay (×'+x.E.toFixed(2)+' for this departure time). With no lateness it adds nothing',tPts],
     [wxLabel(wk),f.from+': '+wxTag(w1)+', '+f.to+': '+wxTag(w2)+(wk.length<2?'. Missing weather is left out of the score':''),wPts]];
 }
