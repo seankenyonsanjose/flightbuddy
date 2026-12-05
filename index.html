@@ -212,7 +212,7 @@ html:has(dialog[open]){overflow:hidden}
 <div class="fac">
 <div style="--c:var(--c1)"><b>Airline lateness today<span>up to 43.5%</span></b><p>The share of this airline’s departed flights on the route that left 15+ minutes late, blended with the route’s overall share (like adding 2 flights of route-average behaviour). The route’s share counts 3 extra on-time flights, so a few flights cannot produce an extreme figure.</p></div>
 <div style="--c:var(--c2)"><b>Time of day<span>up to 43.5%</span></b><p>Multiplies the lateness: ×0.5 at 06:00, rising evenly to ×1.0 at 22:00, because later flights have more flights left to carry a delay. With no lateness it adds nothing.</p></div>
-<div style="--c:var(--c3)"><b>Weather<span>up to 13%</span></b><p>The worse of the two airports, from 0 (clear) up to about 0.87 (thunderstorms), and 1 with strong wind, using the live airport report.</p></div>
+<div style="--c:var(--c3)"><b>Weather<span>up to 13%</span></b><p>The worse of the two airports, from 0 (clear) up to about 0.87 (thunderstorms), and 1 with strong wind, using conditions right now at both airports (the latest airport report, or today’s forecast if there is none). The same weather is applied to every flight today, even ones hours away. If weather cannot be loaded for an airport, that airport is left out of the score and the card says so.</p></div>
 </div>
 <div class="formula">Score = 100 × (0.87 × lateness × time-of-day multiplier + 0.13 × weather)</div>
 <p class="note">Lateness = the airline’s late share blended with today’s route share, where the route share is late flights ÷ (departed flights + 3).</p>
@@ -228,7 +228,7 @@ html:has(dialog[open]){overflow:hidden}
 <div class="row"><span class="tag a">Logic from data, size assumed</span><b>Time of day amplifies lateness</b><p>Eurocontrol reports knock-on delays peak in the afternoon and evening, and a delay is needed before it can be passed on. The straight-line rise from ×0.5 to ×1.0 between 06:00 and 22:00 is our assumption.</p></div>
 <div class="row"><span class="tag a">Assumption</span><b>3 assumed on-time flights in the route figure</b><p>Keeps a thin sample from producing an extreme share. The 3 is our choice.</p></div>
 <div class="row"><span class="tag a">Assumption</span><b>Blend of 2 route-average flights for the airline</b><p>Standard shrinkage for small samples. The 2 is our choice.</p></div>
-<div class="row"><span class="tag a">Assumption</span><b>Weather scale</b><p>Ordered by how much each condition limits airport operations: thunderstorms, fog, heavy rain, rain, cloud, clear. The spacing is not measured.</p></div>
+<div class="row"><span class="tag a">Assumption</span><b>Weather scale</b><p>Ordered by how much each condition limits airport operations: thunderstorms, heavy rain, fog, rain, cloud, clear. The spacing is not measured.</p></div>
 <div class="row"><span class="tag c">Convention</span><b>Thresholds 33 / 67</b><p>Equal thirds, not tuned.</p></div>
 </details>
 <details class="acc"><summary>What we left out, and why</summary><ul>
@@ -237,11 +237,12 @@ html:has(dialog[open]){overflow:hidden}
 <details class="acc"><summary>Limits</summary><ul>
 <li>The published figures come from Europe and the US, not the Philippines, and the score has not yet been validated against Philippine delay records.</li>
 <li>On one route and day, weather is the same for every flight, so it moves all scores together. The ranking comes from airline lateness and departure time.</li>
+<li>Weather is a snapshot of right now, so a flight later today may meet different conditions.</li>
 <li>Early in the day the score leans low, because few flights have left and the route share is held down by the 3 assumed on-time flights.</li>
 <li>If the data provider does not report a delay for a departed flight, we count it as on time.</li>
 <li><b>Validation plan:</b> fit the same factors to a large public dataset of real flight delays, test the model on flights it has not seen, then repeat with Philippine data.</li></ul></details>
 <details class="acc"><summary>Sources</summary><ul>
-<li><a href="https://www.eurocontrol.int/archive_download/all/node/14677" target="_blank" rel="noopener">Eurocontrol, annual delay report for 2023</a></li>
+<li><a href="https://www.eurocontrol.int/archive_download/all/node/14677" target="_blank" rel="noopener">Eurocontrol, Data Snapshot #44: causes of flight delays (2023)</a></li>
 <li><a href="https://www.eurocontrol.int/archive_download/all/node/15034" target="_blank" rel="noopener">Eurocontrol, delay digest for Q3 2023</a></li>
 <li><a href="https://www.bts.gov/topics/airlines-and-airports/understanding-reporting-causes-flight-delays-and-cancellations" target="_blank" rel="noopener">US Bureau of Transportation Statistics, causes of flight delays</a></li>
 <li><a href="https://vtechworks.lib.vt.edu/server/api/core/bitstreams/4f69b956-5193-4943-aa9c-cc47acd606b5/content" target="_blank" rel="noopener">Virginia Tech study on delay propagation</a></li></ul></details>
@@ -254,7 +255,6 @@ const AP={MNL:'Manila',CEB:'Cebu',DVO:'Davao',ILO:'Iloilo',PPS:'Puerto Princesa'
 // from, to, minutes, base price (PHP), historical share of late flights
 const R=[['MNL','CEB',85,2800,.30],['MNL','DVO',120,3600,.26],['MNL','ILO',75,2600,.22],['MNL','PPS',80,3200,.34],['CEB','DVO',80,2400,.18],['MNL','SIN',215,8200,.20],['CEB','SIN',230,7800,.16],['MNL','HKG',130,6900,.24],['MNL','NRT',245,14500,.18],['MNL','ICN',215,13200,.17]];
 const AL=[['Philippine Airlines','PR',1.15],['Cebu Pacific','5J',.92],['AirAsia Philippines','Z2',.85]];
-const WX=[['Clear',0],['Cloudy',3],['Rain',12],['Thunderstorms',26]];
 const LIVE='/api/status?flight='; // served by api/status.js; falls back to sample data if it fails
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -262,26 +262,33 @@ const hs=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
 const rn=s=>(hs(s)%1000)/1000;
 const peso=n=>'₱'+n.toLocaleString('en-PH');
 const hm=m=>{m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const today=()=>new Date().toLocaleDateString('en-CA');
+const manilaDate=(off=0)=>new Date(Date.now()+8*36e5+off*864e5).toISOString().slice(0,10); // Manila date, same rule as the APIs
+const today=()=>manilaDate();
 const route=(a,b)=>R.find(r=>(r[0]==a&&r[1]==b)||(r[0]==b&&r[1]==a));
 const WXC={};
-const wx=(ap,d)=>{const c=WXC[ap+d];if(c)return[c.cond,c.points,c.src,c.detail];const r=rn(ap+d);return WX[r<.4?0:r<.7?1:r<.9?2:3]};
-const wxTag=w=>w[0]+' ('+(w[2]||'sample')+')';
-async function loadWx(a,b,d){await Promise.all([a,b].map(async ap=>{try{if(WXC[ap+d])return;const r=await fetch('/api/weather?airport='+ap+'&date='+d);if(r.ok)WXC[ap+d]=await r.json()}catch(e){}}))}
+const WXN=['Unavailable',0,'not available','weather data not available'];
+const wx=(ap,d)=>{const c=WXC[ap+d];return c?[c.cond,c.points,c.src,c.detail]:WXN};
+const wxOk=w=>w!==WXN;
+const wxTag=w=>wxOk(w)?w[0]+' ('+w[2]+')':'unavailable';
+const wxLine=(ap,w)=>wxOk(w)?ap+' '+(w[3]||w[0].toLowerCase())+' ('+w[2]+')':ap+' weather unavailable';
+const wxLabel=k=>k.length&&k.every(w=>w[2]!='forecast')?'Weather right now':'Weather';
+async function loadWx(a,b,d){await Promise.all([a,b].map(async ap=>{try{const c=WXC[ap+d];if(c&&Date.now()-c.t<6e5)return;const r=await fetch('/api/weather?airport='+ap+'&date='+d);if(r.ok){const j=await r.json();j.t=Date.now();WXC[ap+d]=j}}catch(e){}}))}
 const lv=s=>s<33?['Low','low']:s<67?['Medium','mid']:['High','high'];
 
 function flights(a,b,d){
   const r=route(a,b);if(!r)return[];
   return [5,8,11,14,17,20].map((H,i)=>{
     const al=AL[(hs(a+b)+i)%3],k=a+b+i,dep=H*60+(hs(k)%4)*10;
-    const f={no:al[1]+(100+hs(a+b+al[1]+i)%800),al:al[0],from:a,to:b,date:d,dep,arr:dep+r[2],dur:r[2],
+    const f={no:al[1]+(100+hs(a+b+al[1]+i)%800),al:al[0],from:a,to:b,date:d,dep,arr:dep+r[2]+(tzOf(b)-tzOf(a))*60,dur:r[2],
       price:Math.round(r[3]*al[2]*(H>=17||H<7?1.08:1)*(1+rn(k+d)*.25)/10)*10};
     f.risk=null;f.fx=null;
     return f});
 }
 const RC={};
 const hmin=t=>+t.slice(11,13)*60+ +t.slice(14,16);
-const nowMin=()=>{const n=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'});return +n.slice(11,13)*60+ +n.slice(14,16)};
+const TZ={MNL:8,CEB:8,DVO:8,ILO:8,PPS:8,SIN:8,HKG:8,NRT:9,ICN:9}; // UTC offsets in hours; none of these places uses daylight saving
+const tzOf=ap=>TZ[ap]==null?8:TZ[ap];
+const nowAt=ap=>{const n=new Date(Date.now()+tzOf(ap)*36e5).toISOString();return{d:n.slice(0,10),m:+n.slice(11,13)*60+ +n.slice(14,16)}}; // wall-clock date and minute at an airport
 const PH=new Set(['MNL','CEB','DVO','ILO','PPS']);
 const RL={};
 const CFG={wR:.87,wW:.13,k:2,pre:3,e0:.5,t0:6,t1:22};
@@ -291,25 +298,25 @@ function calcScore(f,c){
   const Lr=f.cmp.late/(f.cmp.n+c.pre),Lf=(f.cmp.la+c.k*Lr)/(f.cmp.na+c.k);
   return{score:Math.round(100*(c.wR*Lf*E+c.wW*f.cmp.W)),T,E,Lr,Lf}}
 function score(f,obs){
-  const d=f.date,w1=wx(f.from,d),w2=wx(f.to,d),W=clamp01(Math.max(w1[1],w2[1])/30);
+  const d=f.date,w1=wx(f.from,d),w2=wx(f.to,d),wk=[w1,w2].filter(wxOk),W=wk.length?clamp01(Math.max(...wk.map(w=>w[1]))/30):0;
   const a=obs.air[f.al]||{late:0,n:0};
   f.cmp={h:f.dep/60,W,late:obs.late,n:obs.n,la:a.late,na:a.n};
   const x=calcScore(f,CFG);f.risk=x.score;
   const base=CFG.wR*100,bPts=Math.round(base*x.Lf*CFG.e0),tPts=Math.round(base*x.Lf*(x.E-CFG.e0)),wPts=Math.round(100*CFG.wW*W);
   f.fx=[['Delays today on this route',obs.n?(a.late+' of '+a.n+' departed flights by this airline went 15+ min late; route overall '+obs.late+' of '+obs.n+'. Based on '+obs.n+' departed flight'+(obs.n==1?'':'s')+(obs.n<5?' (limited data: few flights have left yet)':'')+'.'):'No flights have left yet, so no delay has been measured',bPts],
     ['Time of day','Later departures have more flights left to carry a delay (×'+x.E.toFixed(2)+' for this departure time). With no lateness it adds nothing',tPts],
-    ['Weather',f.from+': '+wxTag(w1)+', '+f.to+': '+wxTag(w2),wPts]];
+    [wxLabel(wk),f.from+': '+wxTag(w1)+', '+f.to+': '+wxTag(w2)+(wk.length<2?'. Missing weather is left out of the score':''),wPts]];
 }
 async function realFlights(a,b,d){
   try{
     const j=await(await fetch(d==today()?'/api/flights?from='+a+'&to='+b:'/api/schedule?from='+a+'&to='+b+'&date='+d)).json();
     if(!j.data||!j.data.length)return null;
-    const rt=route(a,b),r=rt||[a,b,60,3000,.22],nm=nowMin(),fut=d!=today();
+    const rt=route(a,b),r=rt||[a,b,60,3000,.22],nl=nowAt(a),fut=d!=today();
     const list=j.data.map(x=>{
       const dep=hmin(x.dep.scheduled),arr=hmin(x.arr.scheduled),delay=fut?0:(x.dep.delay||0),raw=(arr-dep+1440)%1440;
       const f={no:x.no,al:x.airline||'Airline',from:a,to:b,date:d,dep,arr,dur:(rt&&!(PH.has(a)&&PH.has(b)))?rt[2]:raw,real:1,future:fut?1:0,typical:0,delay,status:fut?'':(x.status||'')};
       f.cancelled=x.status=='cancelled';
-      f.departed=f.cancelled||(!fut&&(f.status=='active'||f.status=='landed'||(x.live&&x.live.is_ground===false)||dep+delay<=nm));
+      f.departed=f.cancelled||(!fut&&(f.status=='active'||f.status=='landed'||(x.live&&x.live.is_ground===false)||nl.d>d||(nl.d==d&&dep+delay<=nl.m)));
       RC[x.no+d]=f;return f});
     const done=list.filter(f=>f.departed&&!f.cancelled);
     if(fut){list.forEach(f=>{f.risk=null;f.fx=null})}
@@ -350,7 +357,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 // search
 const opts=Object.entries(AP).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
 $('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='MNL';$('#to').value='CEB';
-$('#date').min=today();$('#date').value=new Date(Date.now()+864e5).toLocaleDateString('en-CA');
+$('#date').min=today();$('#date').value=manilaDate(1);
 $('#swap').onclick=()=>{const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a};
 $('#sf').onsubmit=async e=>{
   e.preventDefault();
@@ -363,7 +370,7 @@ $('#sf').onsubmit=async e=>{
     const w1=wx(a,d),w2=wx(b,d),lbl=new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'});
     $('#src').textContent='Real flight schedules for future dates are not available on our free data plan.';
     out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${lbl}</h2>
-    <p class="note">Weather forecast: ${a} ${w1[3]||w1[0].toLowerCase()} (${w1[2]||'sample'}), ${b} ${w2[3]||w2[0].toLowerCase()} (${w2[2]||'sample'}).</p>
+    <p class="note">Weather forecast: ${wxLine(a,w1)}, ${wxLine(b,w2)}.</p>
     <div class="panel"><p style="margin-top:0">We only list flights that are confirmed to be flying, and our flight data covers <b>today</b> only. For ${lbl}, check the real schedule and fares on Google Flights.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${fareUrl({from:a,to:b,date:d})}">Search Google Flights for this date ↗</a><button type="button" class="btn ghost" id="todaybtn">See today’s flights instead</button></div></div>`;
     return}
@@ -373,8 +380,8 @@ $('#sf').onsubmit=async e=>{
   const w1=wx(a,d),w2=wx(b,d),open=list.filter(f=>!f.departed),scored=open.some(f=>f.risk!=null),m=scored?[...open].sort((x,y)=>x.risk-y.risk)[0]:null;
   const ranked=scored?[...open].sort((x,y)=>x.risk-y.risk||x.dep-y.dep):[...open].sort((x,y)=>x.dep-y.dep);if(scored)ranked.forEach((f,i)=>{f.rank=i+1;f.of=ranked.length});
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
-  <p class="note">Weather: ${a} ${w1[3]||w1[0].toLowerCase()} (${w1[2]||'sample'}), ${b} ${w2[3]||w2[0].toLowerCase()} (${w2[2]||'sample'}).</p>
-  ${scored?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay-risk score${list.length>open.length?' among flights that have not left':''} (${m.risk} / 100).</p>`:''}`+(open.length?(scored?'<p class="note">Sorted from least to most likely to be delayed. The risk score (0 to 100) is a rule-based estimate, not a probability.</p>':'<p class="note">Listed by departure time. Delay-risk scores are only available for today’s flights, because they use how flights are running today. The weather outlook is shown above.</p>')+ranked.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
+  <p class="note">${wxLabel([w1,w2].filter(wxOk))}: ${wxLine(a,w1)}, ${wxLine(b,w2)}.</p>
+  ${scored?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay-risk score${list.length>open.length?' among flights that have not left':''} (${m.risk} / 100).</p>`:''}`+(open.length?(scored?'<p class="note">Sorted from least to most likely to be delayed. The risk score (0 to 100) is a rule-based estimate, not a probability. Weather uses conditions right now at both airports (or today’s forecast if there is no report) for all of today’s flights.</p>':'<p class="note">Listed by departure time. Delay-risk scores are only available for today’s flights, because they use how flights are running today. The weather outlook is shown above.</p>')+ranked.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
 };
 
 // booking and rebooking
@@ -412,7 +419,7 @@ function openBook(f){
 // trips and rebooking help
 function backups(f){
   const L=RL[f.from+f.to+f.date];if(!L)return[];
-  const n=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Manila'}),nd=n.slice(0,10),nm=+n.slice(11,13)*60+ +n.slice(14,16);
+  const n=nowAt(f.from),nd=n.d,nm=n.m;
   return L.filter(x=>x.no!=f.no&&!x.cancelled&&!x.departed&&x.risk<(f.risk==null?101:f.risk)&&(x.date>nd||x.dep>=nm)).sort((p,q)=>p.risk-q.risk).slice(0,3)}
 async function renderTrips(){
   const el=$('#tlist');
@@ -446,7 +453,7 @@ function fromLive(L){
 function fromSample(f,delay,src){
   return{no:f.no,airline:f.al,from:f.from,to:f.to,depMs:Date.parse(f.date+'T'+hm(f.dep)+':00Z'),dur:f.dur,delay,status:f.status||'',cancelled:!!f.cancelled,air:false,src}}
 function trackState(T){
-  const now=manilaNow(),expDep=T.depMs+T.delay*6e4,expArr=expDep+T.dur*6e4;
+  const now=manilaNow()+(tzOf(T.from)-8)*36e5,expDep=T.depMs+T.delay*6e4,expArr=expDep+T.dur*6e4;
   if(T.cancelled)return{idx:-1,now,expDep,expArr,p:0};
   let idx=0;
   if(T.status=='landed'||now>=expArr)idx=3;
@@ -471,7 +478,7 @@ function drawTrack(){
   ${st.idx==-1?'':`<ol class="steps">${steps}</ol>`}
   <div class="panel" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
   <div><b>Departure</b><br>${esc(dp.airport||AP[T.from]||T.from)} (${T.from})<br>Scheduled ${hmMs(T.depMs)}<br>Expected ${hmMs(st.expDep)}${T.delay>0?' (with delay)':''}${T.dp?`<br>Terminal ${gtx(dp.terminal)}, gate ${gtx(dp.gate)}`:''}</div>
-  <div><b>Arrival</b><br>${esc(ar.airport||AP[T.to]||T.to)} (${T.to})<br>Scheduled ${hmMs(T.depMs+T.dur*6e4)}<br>Estimated ${hmMs(st.expArr)}${T.ar?`<br>Terminal ${gtx(ar.terminal)}, gate ${gtx(ar.gate)}`:''}</div></div>
+  <div><b>Arrival</b><br>${esc(ar.airport||AP[T.to]||T.to)} (${T.to})<br>Scheduled ${hmMs(T.depMs+T.dur*6e4+(tzOf(T.to)-tzOf(T.from))*36e5)}<br>Estimated ${hmMs(st.expArr+(tzOf(T.to)-tzOf(T.from))*36e5)}${T.ar?`<br>Terminal ${gtx(ar.terminal)}, gate ${gtx(ar.gate)}`:''}</div></div>
   <p class="note">Progress and the countdown are estimated from scheduled times and the reported delay.</p>
   ${LIVE?'<button type="button" class="btn ghost" id="trefresh">Refresh status (uses 1 request)</button>':''}
   ${alt.length?'<p class="note">This flight is running late. Lower-risk options today:</p>'+alt.map(x=>card(x,'book')).join(''):''}`;
