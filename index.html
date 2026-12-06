@@ -445,7 +445,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 // search
 const opts=Object.entries(AP).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
 $('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='MNL';$('#to').value='CEB';
-$('#date').min=today();$('#date').value=manilaDate(1);
+$('#date').min=today();$('#date').value=today();
 $('#swap').onclick=()=>{const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a};
 $('#sf').onsubmit=async e=>{
   e.preventDefault();
