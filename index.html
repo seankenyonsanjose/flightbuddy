@@ -191,6 +191,40 @@ select,input{border-radius:12px}
 dialog{border-radius:22px}
 @media (prefers-reduced-motion:reduce){.fp-plane{display:none}}
 @media (max-width:640px){.hero{padding-bottom:72px}.hero-art{width:140%;right:-30%;opacity:.8}.pass .stub{border-radius:0 0 20px 20px}}
+
+/* round 3: contrast, dial, sort chips, day strip, mobile */
+:root{--bg:#EDE6D6;--card:#FFFFFF;--soft:#F4EFE3;--muted:#4F4A3E;--line:#C9BC9F;--low:#1B6B48;--mid:#7A4F0A;--high:#8F2A20;--lowbg:#D8EBDD;--midbg:#F3E3BC;--highbg:#F3D3CC}
+:root[data-theme="dark"]{--bg:#0A1426;--card:#111F38;--soft:#0D192E;--line:#34466A;--muted:#C0C7D4;--ink:#F1EDE3;--brand:#E3C58B;--on:#0A1426;--low:#6FE0A8;--mid:#F7C96B;--high:#FF9C8F;--lowbg:#12382A;--midbg:#3A2D10;--highbg:#411D1A}
+body{font-size:17px}.note{font-size:.95rem}label{color:var(--ink)}
+select,input{border:1.5px solid var(--line);background:var(--card)}
+.tools{display:flex;gap:8px}
+.pass{border-color:var(--line)}
+.pass .stub{background:linear-gradient(180deg,#14264A,#0E1B33);color:#F5F1E8;border-left-color:rgba(255,255,255,.3)}
+.stub .risk{display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;font-weight:600;color:#fff}
+.stub .risk .rl{display:block;font-size:1.05rem}.stub .risk small{display:block;color:#C9D1E0;font-weight:500}
+.stub .risk.low:not(:has(.dial)){color:#8FE3B5;display:block}.stub .risk.mid:not(:has(.dial)){color:#F7D58A;display:block}.stub .risk.high:not(:has(.dial)){color:#FFAFA3;display:block}
+.stub .risk.none{display:block;color:#C9D1E0}
+.dial{--ring:#5BD79A;flex:none;width:68px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ring) calc(var(--p)*1%),rgba(255,255,255,.2) 0)}
+.dial b{display:grid;place-items:center;width:calc(100% - 12px);aspect-ratio:1;border-radius:50%;background:#0E1B33;color:#fff;font:600 1.3rem "Fraunces",Georgia,serif}
+.risk.mid .dial{--ring:#F5BE55}.risk.high .dial{--ring:#FF8B7D}
+.stub .btn{background:#F5F1E8;color:#0E1B33}.stub .btn.ghost{background:none;color:#fff;border-color:rgba(255,255,255,.5)}.stub .fare{color:#EBD39D}.stub .note,.stub small.note{color:#C9D1E0}
+.best{margin-left:10px;background:var(--gold);color:#fff;font:700 .72rem "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;vertical-align:middle}
+.why{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+.chips2{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips2 button{flex:none;min-height:42px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .95rem "DM Sans",sans-serif;cursor:pointer}
+.chips2 button[aria-pressed=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.strip{position:relative;height:44px;margin:16px 6px 4px;border-bottom:2px solid var(--line)}
+.strip i{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--card);background:var(--muted)}
+.strip i.low{background:var(--low)}.strip i.mid{background:#C9951F}.strip i.high{background:var(--high)}
+.strip span{position:absolute;bottom:-26px;transform:translateX(-50%);font-size:.75rem;color:var(--muted)}.strip{margin-bottom:34px}
+.sk{height:150px;margin:14px 0;border-radius:20px;background:linear-gradient(90deg,var(--soft) 25%,var(--card) 45%,var(--soft) 65%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-300% 0}}
+@media (max-width:640px){
+select,input{font-size:16px;min-height:48px}.btn,.chips2 button{min-height:48px}
+.howbtn span{display:none}.howbtn{padding:10px 12px}
+.pass .stub{border-top:2px dashed rgba(255,255,255,.3)}
+.stub .risk{justify-content:flex-start}
+.how-head .x{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -199,7 +233,7 @@ dialog{border-radius:22px}
 <g fill="#E3C58B"><circle cx="30" cy="175" r="4"/><circle cx="430" cy="120" r="4"/><circle cx="130" cy="190" r="4"/><circle cx="580" cy="70" r="4"/><circle cx="10" cy="110" r="3"/><circle cx="330" cy="60" r="3"/></g>
 <g class="fp-plane"><g transform="rotate(90) scale(.8) translate(-12 -12)"><path fill="#fff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g><animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="M130 190Q350 20 580 70"/></g></svg><div class="in"><div class="top">
 <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>FlightBuddy</div>
-<button type="button" class="howbtn" data-how><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>How scores work</button></div>
+<div class="tools"><button type="button" class="howbtn" data-how><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>How scores work</span></button><button type="button" class="howbtn" id="themebtn" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button></div></div>
 <p>Check delay risk before you book, and get backup flights if your plans change.</p>
 </div></header>
 <div class="wrap">
@@ -380,13 +414,18 @@ const unkey=s=>{const [a,b,d,n]=JSON.parse(decodeURIComponent(s));return RC[n+d]
 
 const fareUrl=f=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+f.from+' to '+f.to+' on '+f.date+' one way');
 const airlineUrl=f=>{const n=f.al||'';return /cebu/i.test(n)?'https://www.cebupacificair.com':/philippine airlines/i.test(n)?'https://www.philippineairlines.com':/airasia/i.test(n)?'https://www.airasia.com':'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+f.from+' to '+f.to)};
+let VR=[],VS='risk';
+const why=f=>{const[a,b,c]=f.fx,r=[];if(a[2]>=5)r.push('delays on this route today');if(b[2]>=5)r.push('later in the day');if(c[2]>=3)r.push('weather');return r.length?'Mainly because of '+r.join(', ')+'.':'Few delays so far today.'};
+const strip=r=>r.some(f=>f.risk!=null)?'<div class="strip" role="img" aria-label="Today’s flights by departure time, colored by risk">'+r.map(f=>`<i class="${f.risk==null?'none':lv(f.risk)[1]}" style="left:${Math.min(100,Math.max(0,(f.dep/60-5)/18*100))}%" title="${f.no} at ${hm(f.dep)}"></i>`).join('')+'<span style="left:0">5am</span><span style="left:33%">11am</span><span style="left:67%">5pm</span><span style="left:100%">11pm</span></div>':'';
+const ordered=r=>{const a=[...r];return VS=='time'?a.sort((x,y)=>x.dep-y.dep):VS=='air'?a.sort((x,y)=>x.al.localeCompare(y.al)||x.dep-y.dep):a};
+const sortUI=r=>{const sc=r.some(f=>f.risk!=null);VR=r;VS=sc?'risk':'time';return strip(r)+'<div class="chips2" id="sortbar" role="group" aria-label="Sort flights">'+[['risk','Lowest risk'],['time','Earliest'],['air','Airline']].filter(c=>sc||c[0]!='risk').map(c=>`<button type="button" data-sort="${c[0]}" aria-pressed="${c[0]==VS}">${c[1]}</button>`).join('')+'</div><div id="cardlist">'+ordered(r).map(f=>card(f,'book')).join('')+'</div>'};
 function card(f,act){
   const [t,c]=f.risk==null?['','']:lv(f.risk);
-  return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small></div>
+  return `<article class="pass"><div class="main"><div class="al">${f.al}<small>Flight ${f.no}</small>${f.rank==1?'<span class="best">Best pick</span>':''}</div>
   <div class="times"><b>${hm(f.dep)}</b><span class="line"></span><b>${hm(f.arr)}</b></div>
   <div class="codes"><span>${AP[f.from]} (${f.from})</span><span>${f.dur} min</span><span>${AP[f.to]} (${f.to})</span></div>
-  ${f.typical?`<div class="note">Typical schedule based on today’s flights, so it may not operate on this date. <a class="fare" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('Flight '+f.no)}">Check which days it operates ↗</a></div>`:''}${f.future?'<div class="note">Scheduled for this date (flight schedules by AeroDataBox)</div>':''}${f.real&&!f.future?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.rank?`<div class="note">Delay-risk rank ${f.rank} of ${f.of} (1 = least likely to be delayed)</div>`:''}${(f.real&&f.departed)||f.risk==null?'':`<details><summary>Why risk score ${f.risk}?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul><div class="note">The weights come from published delay-cause data, and every assumption is listed in <button type="button" class="linkbtn" data-how>How the score works</button>.</div></details>`}</div>
-  <div class="stub">${f.real&&f.departed?`<div class="risk ${f.cancelled?'high':f.delay>=15?'mid':'low'}">${f.cancelled?'Cancelled':f.delay>=15?'Left '+f.delay+' min late':'Left on time'}<small>Actual result</small></div>`:f.risk==null?`<div class="risk none">No risk score<small>Scores are only available for today’s flights</small></div>`:`<div class="risk ${c}">${t} delay risk<div class="bar"><i style="width:${f.risk}%"></i></div><small>Risk score ${f.risk} / 100</small></div>`}
+  ${f.risk!=null&&!(f.real&&f.departed)?`<p class="why">${why(f)}</p>`:''}${f.typical?`<div class="note">Typical schedule based on today’s flights, so it may not operate on this date. <a class="fare" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('Flight '+f.no)}">Check which days it operates ↗</a></div>`:''}${f.future?'<div class="note">Scheduled for this date (flight schedules by AeroDataBox)</div>':''}${f.real&&!f.future?`<div class="note">Live status: ${f.cancelled?'cancelled':f.departed?'departed or in the air':'scheduled'}${f.delay>=15?', reported delay '+f.delay+' min':''}</div>`:''}${f.rank?`<div class="note">Delay-risk rank ${f.rank} of ${f.of} (1 = least likely to be delayed)</div>`:''}${(f.real&&f.departed)||f.risk==null?'':`<details><summary>Why risk score ${f.risk}?</summary><ul>${f.fx.map(x=>`<li><b>${x[0]}:</b> ${x[1]} (${x[2]>=0?'+':''}${x[2]})</li>`).join('')}</ul><div class="note">The weights come from published delay-cause data, and every assumption is listed in <button type="button" class="linkbtn" data-how>How the score works</button>.</div></details>`}</div>
+  <div class="stub">${f.real&&f.departed?`<div class="risk ${f.cancelled?'high':f.delay>=15?'mid':'low'}">${f.cancelled?'Cancelled':f.delay>=15?'Left '+f.delay+' min late':'Left on time'}<small>Actual result</small></div>`:f.risk==null?`<div class="risk none">No risk score<small>Scores are only available for today’s flights</small></div>`:`<div class="risk ${c}"><div class="dial" style="--p:${f.risk}"><b>${f.risk}</b></div><div><span class="rl">${t} delay risk</span><small>Risk score ${f.risk} / 100</small></div></div>`}
   ${act&&!f.departed?`<a class="fare" target="_blank" rel="noopener" href="${fareUrl(f)}">See live price on Google Flights ↗</a>`:''}${act&&f.departed?'<small class="note">Not bookable: already departed or cancelled</small>':act?`<button class="btn" data-act="${act}" data-k="${key(f)}">${act=='book'?'Book this flight':'Rebook to this flight'}</button><a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${airlineUrl(f)}">Book with airline</a>`:''}${f.real&&!f.future&&act?`<button class="btn ghost" type="button" data-act="track" data-k="${key(f)}">Track this flight</button>`:''}</div></article>`;
 }
 
@@ -414,7 +453,7 @@ $('#sf').onsubmit=async e=>{
   if(a==b){out.innerHTML='<p class="note">Pick two different airports.</p>';return}
   await loadWx(a,b,d);
   let list=null,real=false;
-  if(LIVE){out.innerHTML='<p class="note">Looking up real flights…</p>';list=await realFlights(a,b,d);real=!!(list&&list.length)}
+  if(LIVE){out.innerHTML='<div class="sk" role="status" aria-label="Looking up real flights"></div><div class="sk"></div><div class="sk"></div>';list=await realFlights(a,b,d);real=!!(list&&list.length)}
   if(!real&&d!=today()){
     const w1=wx(a,d),w2=wx(b,d),lbl=new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'});
     $('#src').textContent='Real flight schedules for future dates are not available on our free data plan.';
@@ -430,11 +469,12 @@ $('#sf').onsubmit=async e=>{
   const ranked=scored?[...open].sort((x,y)=>x.risk-y.risk||x.dep-y.dep):[...open].sort((x,y)=>x.dep-y.dep);if(scored)ranked.forEach((f,i)=>{f.rank=i+1;f.of=ranked.length});
   out.innerHTML=`<h2>${AP[a]} to ${AP[b]}, ${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</h2>
   <p class="note">${wxLabel([w1,w2].filter(wxOk))}: ${wxLine(a,w1)}, ${wxLine(b,w2)}.</p>
-  ${scored?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay-risk score${list.length>open.length?' among flights that have not left':''} (${m.risk} / 100).</p>`:''}`+(open.length?(scored?'<p class="note">Sorted from least to most likely to be delayed. The risk score (0 to 100) is a rule-based estimate, not a probability. Weather uses conditions right now at both airports (or today’s forecast if there is no report) for all of today’s flights.</p>':'<p class="note">Listed by departure time. Delay-risk scores are only available for today’s flights, because they use how flights are running today. The weather outlook is shown above.</p>')+ranked.map(f=>card(f,'book')).join(''):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
+  ${scored?`<p class="note"><b>Tip:</b> ${m.no} at ${hm(m.dep)} has the lowest delay-risk score${list.length>open.length?' among flights that have not left':''} (${m.risk} / 100).</p>`:''}`+(open.length?(scored?'<p class="note">Sorted from least to most likely to be delayed. The risk score (0 to 100) is a rule-based estimate, not a probability. Weather uses conditions right now at both airports (or today’s forecast if there is no report) for all of today’s flights.</p>':'<p class="note">Listed by departure time. Delay-risk scores are only available for today’s flights, because they use how flights are running today. The weather outlook is shown above.</p>')+sortUI(ranked):'<p class="note">No upcoming flights left on this route today.</p>')+(list.length>open.length?'<details style="margin-top:16px"><summary>Already departed or cancelled ('+(list.length-open.length)+')</summary>'+list.filter(f=>f.departed).map(f=>card(f,'book')).join('')+'</details>':'');
 };
 
 // booking and rebooking
 document.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-sort]');if(sb){VS=sb.dataset.sort;$('#cardlist').innerHTML=ordered(VR).map(f=>card(f,'book')).join('');document.querySelectorAll('#sortbar button').forEach(b=>b.setAttribute('aria-pressed',b===sb));return}
   if(e.target.id=='clear'){if(confirm('Remove all saved trips from this browser?')){trips=[];save();renderTrips();toast('All trips cleared')}return}
   if(e.target.id=='todaybtn'){$('#date').value=today();$('#sf').requestSubmit();return}
   if(e.target.closest('[data-how]')){const h=$('#how');h.showModal();h.scrollTop=0;return}
@@ -557,6 +597,8 @@ $('#tf').onsubmit=async e=>{
   out.innerHTML='<p class="note">No live or sample data for “'+esc(no)+'”. The flight may not be operating today, or the code may be wrong. Use the 2-letter airline code plus digits, like 5J655.</p>';
 };
 $('#chips').innerHTML='<span class="note">Tip: click “Track this flight” on a Find flights result, or type a real flight number (2-letter airline code plus digits, like 5J655).</span>';
+try{const t=localStorage.getItem('fb_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#themebtn').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('fb_theme',n)}catch(e){}};
 </script>
 </body>
 </html>
